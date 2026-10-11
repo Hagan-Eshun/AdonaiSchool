@@ -1,0 +1,2 @@
+# AdonaiSchool
+A School platform
