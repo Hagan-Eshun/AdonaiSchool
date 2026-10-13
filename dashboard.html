@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Administrator dashboard for Adonai International School.">
+  <title>Students | Adonai School Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="../js/app.js" defer></script>
+  <link rel="icon" href="images/Mlogo.jpg" type="image/x-icon">
+
+</head>
+<body class="admin-body">
+  <div class="admin-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="admin-brand" href="../index.html">
+        <span class="brand-mark">A<span>+</span></span>
+        <span class="brand-copy"><strong>ADONAI</strong><small>INTERNATIONAL SCHOOL</small></span>
+      </a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Administrator navigation">
+        <a class="side-link active" href="dashboard.html"><span>▦</span> Overview</a>
+        <a class="side-link" href="#students-section"><span>♙</span> Student records <span class="nav-count" id="sidebar-student-count">0</span></a>
+        <a class="side-link" href="#students-section" data-not-ready="Classes"><span>▤</span> Classes</a>
+        <a class="side-link" href="#students-section" data-not-ready="Teachers"><span>♧</span> Teachers</a>
+        <a class="side-link" href="../admissions.html"><span>✉</span> Admissions</a>
+        <a class="side-link" href="#students-section" data-not-ready="Subjects"><span>▧</span> Subjects</a>
+      </nav>
+      <div class="sidebar-label sidebar-label-lower">SYSTEM</div>
+      <nav class="side-nav">
+        <a class="side-link" href="#settings-section"><span>⚙</span> Settings</a>
+        <a class="side-link" href="../index.html"><span>↗</span> View public website</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-help-icon">?</div>
+        <strong>Need assistance?</strong>
+        <p>This dashboard is a frontend prototype. Authentication and shared database access come later.</p>
+        <a href="../index.html">Return to school website →</a>
+      </div>
+      <div class="sidebar-user"><div class="user-avatar">AD</div><div><strong>School Administrator</strong><small>Demo workspace</small></div><span class="user-menu">•••</span></div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="topbar">
+        <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Toggle sidebar" aria-expanded="false">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <strong>Overview</strong></div>
+        <div class="topbar-actions"><span class="current-term">2026 / 2027 · Demo term</span><button class="icon-button" id="export-csv" type="button" title="Export filtered students as CSV" aria-label="Export students">⇩</button><div class="topbar-avatar">AD</div></div>
+      </header>
+
+      <div class="dashboard-content">
+        <section class="welcome-row">
+          <div><div class="eyebrow">SCHOOL ADMINISTRATION</div><h1>Good day, Administrator <span>✦</span></h1><p>Here is an overview of your school records and enrolment.</p></div>
+          <button class="button" id="add-student-top" type="button"><span>＋</span> Register student</button>
+        </section>
+
+        <section class="stat-cards" aria-label="School statistics">
+          <article class="stat-card"><div class="stat-top"><span>Total students</span><span class="stat-icon blue">♙</span></div><strong id="stat-total">0</strong><div class="stat-foot"><span class="stat-pill">All levels</span><span>Student records</span></div></article>
+          <article class="stat-card"><div class="stat-top"><span>Active students</span><span class="stat-icon green">✓</span></div><strong id="stat-active">0</strong><div class="stat-foot"><span class="stat-pill green-pill">Active</span><span>Current enrolment</span></div></article>
+          <article class="stat-card"><div class="stat-top"><span>School levels</span><span class="stat-icon gold">◇</span></div><strong id="stat-levels">4</strong><div class="stat-foot"><span class="stat-pill gold-pill">Multi-level</span><span>Configured categories</span></div></article>
+          <article class="stat-card"><div class="stat-top"><span>Inactive students</span><span class="stat-icon rose">Ⅱ</span></div><strong id="stat-inactive">0</strong><div class="stat-foot"><span class="stat-pill rose-pill">Inactive</span><span>Not currently active</span></div></article>
+        </section>
+
+        <section class="panel student-panel" id="students-section">
+          <div class="panel-heading"><div><div class="eyebrow">STUDENT DIRECTORY</div><h2>Student records</h2><p>Register and manage learners across the school's levels.</p></div><button class="button" id="add-student-panel" type="button"><span>＋</span> Add student</button></div>
+          <div class="filter-bar">
+            <label class="search-box"><span>⌕</span><input id="student-search" type="search" placeholder="Search name, student ID or parent..." aria-label="Search students"><kbd>⌘ K</kbd></label>
+            <select id="level-filter" aria-label="Filter by school level"><option value="">All school levels</option><option>Early Years</option><option>Primary School</option><option>Junior High School</option><option>Senior High School</option></select>
+            <select id="class-filter" aria-label="Filter by class"><option value="">All classes</option></select>
+            <select id="status-filter" aria-label="Filter by status"><option value="">All statuses</option><option>Active</option><option>Inactive</option></select>
+            <button class="button button-outline button-reset" id="reset-filters" type="button">Reset</button>
+          </div>
+          <div class="table-meta"><span id="record-count">Showing 0 students</span><span class="demo-label"><span></span> Demo data</span></div>
+          <div class="table-wrap"><table><thead><tr><th><input id="select-all" type="checkbox" aria-label="Select visible students"></th><th>STUDENT</th><th>STUDENT ID</th><th>LEVEL / CLASS</th><th>GUARDIAN CONTACT</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="student-table-body"></tbody></table></div>
+          <div class="empty-state" id="empty-state" hidden><div class="empty-icon">⌕</div><h3>No students found</h3><p>Try changing your search or filters, or register a new student.</p><button class="button button-outline" id="empty-add-student" type="button">Register a student</button></div>
+          <div class="table-footer"><span id="selection-summary">No students selected</span><div class="table-footer-actions"><button class="button button-outline button-small" id="delete-selected" type="button" disabled>Delete selected</button><button class="button button-outline button-small" id="export-visible" type="button">Export CSV</button></div></div>
+        </section>
+
+        <section class="bottom-grid" id="settings-section">
+          <article class="panel quick-panel"><div class="panel-heading compact"><div><div class="eyebrow">QUICK ACTIONS</div><h2>Manage your school</h2></div></div><div class="quick-links"><button type="button" data-not-ready="Classes"><span class="quick-icon quick-blue">▤</span><span><strong>Manage classes</strong><small>Organise school classes</small></span><b>→</b></button><button type="button" data-not-ready="Teachers"><span class="quick-icon quick-gold">♧</span><span><strong>Manage teachers</strong><small>Staff records and assignments</small></span><b>→</b></button><a href="../admissions.html"><span class="quick-icon quick-green">✉</span><span><strong>Admissions enquiries</strong><small>View the public enquiry form</small></span><b>→</b></a></div></article>
+          <article class="panel system-panel"><div class="panel-heading compact"><div><div class="eyebrow">SYSTEM STATUS</div><h2>Prototype information</h2></div><span class="system-indicator">DEMO</span></div><div class="system-row"><span>Student storage</span><strong><span class="system-dot"></span> This browser</strong></div><div class="system-row"><span>Authentication</span><strong>Not connected</strong></div><div class="system-row"><span>Shared database</span><strong>Not connected</strong></div><p class="system-note">Use fictional data only until a secure backend and access controls are implemented.</p></article>
+        </section>
+        <footer class="admin-footer"><span>© <span id="current-year"></span> Adonai International School</span><span>Administrator workspace · Frontend prototype</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="student-modal" hidden>
+    <section class="student-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-heading"><div><div class="eyebrow">STUDENT DIRECTORY</div><h2 id="modal-title">Register a student</h2><p>Fields marked * are required.</p></div><button class="modal-close" id="close-modal" type="button" aria-label="Close dialog">×</button></div>
+      <form id="student-form">
+        <input type="hidden" id="student-record-key">
+        <div class="form-grid">
+          <div class="form-field"><label for="student-first-name">First name *</label><input id="student-first-name" name="firstName" required minlength="2" maxlength="50" autocomplete="given-name"></div>
+          <div class="form-field"><label for="student-last-name">Last name *</label><input id="student-last-name" name="lastName" required minlength="2" maxlength="50" autocomplete="family-name"></div>
+          <div class="form-field"><label for="student-dob">Date of birth</label><input id="student-dob" name="dob" type="date"></div>
+          <div class="form-field"><label for="student-gender">Gender</label><select id="student-gender" name="gender"><option value="">Select option</option><option>Female</option><option>Male</option><option>Prefer not to say</option></select></div>
+          <div class="form-field"><label for="student-level">School level *</label><select id="student-level" name="level" required><option value="">Select level</option><option>Early Years</option><option>Primary School</option><option>Junior High School</option><option>Senior High School</option></select></div>
+          <div class="form-field"><label for="student-class">Class *</label><select id="student-class" name="className" required><option value="">Select class</option></select></div>
+          <div class="form-field"><label for="student-guardian">Parent / guardian *</label><input id="student-guardian" name="guardian" required minlength="2" maxlength="100"></div>
+          <div class="form-field"><label for="student-phone">Guardian phone *</label><input id="student-phone" name="phone" type="tel" required minlength="7" maxlength="25" placeholder="Contact number"></div>
+          <div class="form-field"><label for="student-email">Guardian email</label><input id="student-email" name="email" type="email" maxlength="120" placeholder="name@example.com"></div>
+          <div class="form-field"><label for="student-status">Enrolment status *</label><select id="student-status" name="status" required><option>Active</option><option>Inactive</option></select></div>
+        </div>
+        <div class="modal-actions"><button class="button button-outline" id="cancel-modal" type="button">Cancel</button><button class="button" type="submit" id="save-student">Save student record <span>→</span></button></div>
+        <p class="modal-note">Demo records are stored in this browser only. This is not a secure student information system.</p>
+        <div class="modal-feedback" id="modal-feedback" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

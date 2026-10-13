@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Student portal for Adonai International School.">
+  <title>Student Portal | Adonai International School</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css"><script src="../js/app.js" defer></script>
+  <link rel="icon" href="images/Mlogo.jpg" type="image/x-icon">
+
+</head>
+<body class="student-body">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="../index.html"><span class="brand-mark">A<span>+</span></span><span class="brand-copy"><strong>ADONAI</strong><small>INTERNATIONAL SCHOOL</small></span></a>
+      <div class="side-label">STUDENT SPACE</div>
+      <nav class="side-nav" aria-label="Student portal navigation">
+        <button class="nav-item active" data-view="overview"><span>▦</span> Overview</button>
+        <button class="nav-item" data-view="results"><span>▤</span> Academic results</button>
+        <button class="nav-item" data-view="fees"><span>₵</span> School fees</button>
+        <button class="nav-item" data-view="reports"><span>▧</span> Report cards</button>
+      </nav>
+      <div class="sidebar-bottom"><div class="help-icon">?</div><strong>Need assistance?</strong><p>Contact the school office for help with your student account.</p><a href="mailto:info@adonaischool.example">Contact school office ↗</a></div>
+      <a class="back-link" href="../portal.html">← All portals</a>
+    </aside>
+    <main class="main-area">
+      <header class="topbar"><button class="mobile-menu" id="mobile-menu" aria-label="Open navigation">☰</button><div><div class="crumb">Student Services / <span id="crumb-current">Overview</span></div><h1 id="page-heading">Student overview</h1></div><div class="topbar-right"><span class="term-pill"><span></span> 2026/2027 · Term 1</span><button id="sign-out" class="sign-out hidden">Sign out ↗</button></div></header>
+      <section class="login-wrap" id="login-wrap">
+        <div class="login-art"><div class="art-bubble bubble-one"></div><div class="art-bubble bubble-two"></div><div class="art-symbol">A<span>+</span></div><div class="art-copy"><div class="eyebrow">YOUR LEARNING, IN ONE PLACE</div><h2>Welcome to your<br><span>student space.</span></h2><p>Check your academic progress, review school fees and access available report cards.</p></div><div class="art-foot">LEARN · GROW · EXCEL</div></div>
+        <form class="login-form" id="login-form"><div class="eyebrow">STUDENT SIGN IN</div><h2>Access your portal</h2><p class="muted">Use the student ID and date of birth registered with the school.</p>
+          <label for="student-id">Student ID</label><input id="student-id" name="studentId" placeholder="e.g. AD-2026-001" autocomplete="username" required>
+          <label for="student-dob">Date of birth</label><input id="student-dob" name="dob" type="date" autocomplete="bday" required>
+          <button class="primary-btn" type="submit">Sign in to student portal <span>→</span></button><p class="login-error" id="login-error" role="alert"></p>
+          <div class="demo-hint"><strong>Prototype demo</strong><p>Use a fictional student record already saved in the administrator dashboard. Example: <b>AD-2026-001</b> and date of birth <b>18/04/2015</b>.</p></div>
+          <p class="privacy-note">Demo only: this sign-in is not secure authentication. Do not use real student information until a protected backend is connected.</p>
+        </form>
+      </section>
+      <section id="student-app" class="student-app hidden">
+        <div class="welcome-row"><div><div class="eyebrow">YOUR SCHOOL AT A GLANCE</div><h2>Welcome back, <span id="student-first-name">Student</span>!</h2><p class="muted">Here is a summary of your school information.</p></div><div class="student-badge"><span id="student-initials">ST</span><div><strong id="student-full-name">Student Name</strong><small id="student-meta">Student ID · Class</small></div></div></div>
+        <div class="notice-banner"><span class="notice-icon">i</span><div><strong>Keep your school records up to date</strong><p>If you notice an incorrect result or fee record, contact the school administration for assistance.</p></div></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Latest average</span><span class="stat-icon violet">▤</span></div><strong class="stat-number" id="stat-average">—</strong><small id="stat-average-note">Latest available term</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Total school fees</span><span class="stat-icon gold">₵</span></div><strong class="stat-number" id="stat-total-fees">GH₵ 0.00</strong><small>For the current term</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Fees paid</span><span class="stat-icon green">✓</span></div><strong class="stat-number" id="stat-paid">GH₵ 0.00</strong><small id="stat-fees-note">Payment record</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Report cards</span><span class="stat-icon blue">▧</span></div><strong class="stat-number" id="stat-reports">0</strong><small>Available to view/print</small></article>
+        </div>
+        <div class="content-grid"><article class="panel"><div class="panel-heading"><div><h3>Recent academic results</h3><p>Your latest published subject scores</p></div><button class="text-button" data-go="results">View all →</button></div><div class="table-scroll"><table><thead><tr><th>Subject</th><th>Score</th><th>Grade</th></tr></thead><tbody id="recent-results"></tbody></table></div></article>
+          <article class="panel fees-panel"><div class="panel-heading"><div><h3>Fee summary</h3><p>Current term account</p></div><button class="text-button" data-go="fees">Details →</button></div><div class="fee-total"><span>Outstanding balance</span><strong id="fee-balance">GH₵ 0.00</strong></div><div class="progress-track"><span id="fee-progress"></span></div><div class="progress-labels"><span id="fee-paid-percent">0% paid</span><span id="fee-remaining-label">Remaining: GH₵ 0.00</span></div><div class="mini-note">For payments or corrections, please contact the school accounts office.</div></article></div>
+        <article class="panel report-panel"><div class="panel-heading"><div><h3>Available report cards</h3><p>View and print a school report for your records</p></div><button class="text-button" data-go="reports">All reports →</button></div><div id="report-preview" class="report-list"></div></article>
+      </section>
+      <section id="detail-view" class="hidden"></section>
+      <footer class="page-footer">© <span id="current-year"></span> Adonai International School <span>·</span> Student information is private</footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>
