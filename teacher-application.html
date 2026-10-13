@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Apply to join the teaching team at Adonai International School.">
+  <title>Apply for a Job | Adonai International School</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="js/app.js" defer></script>
+  <link rel="icon" href="images/Mlogo.jpg" type="image/x-icon">
+</head>
+<body>
+  <div class="announcement-bar"><div class="container announcement-inner"><span>Interested in teaching at Adonai?</span><a href="index.html">Back to home <span aria-hidden="true">→</span></a></div></div>
+  <header class="site-header"><div class="container nav-wrap">
+    <a class="brand" href="index.html" aria-label="Adonai International School home"><span class="brand-mark">A<span>+</span></span><span class="brand-copy"><strong>ADONAI</strong><small>INTERNATIONAL SCHOOL</small></span></a>
+    <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="index.html#about">About us</a><a href="our-school.html">Our school</a><a href="admissions.html">Admissions</a><a class="active" href="teacher-application.html">Careers</a></nav>
+    <a class="button button-small header-portal" href="portal.html">School portal <span aria-hidden="true">↗</span></a>
+  </div></header>
+  <main>
+    <section class="page-hero"><div class="container"><div class="eyebrow">CAREERS AT ADONAI</div><h1>Help learners <span>grow.</span></h1><p>Tell us about your teaching experience and qualifications. The school administrator can review your application.</p><div class="breadcrumbs"><a href="index.html">Home</a><span>/</span> Apply for a job</div></div></section>
+    <section class="section"><div class="container admissions-layout">
+      <div class="admissions-copy"><div class="eyebrow">JOIN OUR TEACHING TEAM</div><h2>Bring your experience to a <span>caring community.</span></h2><p>Complete the application with your contact details, teaching background and the role you are interested in. Please do not include sensitive personal information.</p>
+        <div class="step-list">
+          <div class="step-item"><span>01</span><div><h3>Share your details</h3><p>Tell us how to contact you and which teaching role or subject interests you.</p></div></div>
+          <div class="step-item"><span>02</span><div><h3>Describe your experience</h3><p>Include your years of experience, qualifications and relevant background.</p></div></div>
+          <div class="step-item"><span>03</span><div><h3>Administrator review</h3><p>Your application will appear in the administrator's Teacher applications workspace for review.</p></div></div>
+        </div>
+        <div class="info-note"><strong>Prototype notice</strong><p>Applications are saved in this browser only. They are not sent to the school or shared with an administrator on another device. Secure sign-in and a shared database are required for real recruitment.</p></div>
+      </div>
+      <form class="form-card" id="teacher-application-form">
+        <div class="form-card-heading"><span class="form-icon" aria-hidden="true">✦</span><div><h2>Teacher application</h2><p>Fields marked * are required.</p></div></div>
+        <div class="form-row"><label for="applicant-name">Full name <span>*</span></label><input id="applicant-name" name="name" required minlength="2" maxlength="100" autocomplete="name" placeholder="Enter your full name"></div>
+        <div class="form-row"><label for="applicant-email">Email address <span>*</span></label><input id="applicant-email" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="you@example.com"></div>
+        <div class="form-row"><label for="applicant-phone">Phone number <span>*</span></label><input id="applicant-phone" name="phone" type="tel" required minlength="7" maxlength="25" autocomplete="tel" placeholder="Enter your contact number"></div>
+        <div class="form-row"><label for="applicant-role">Teaching role or subject <span>*</span></label><input id="applicant-role" name="role" required minlength="2" maxlength="100" placeholder="e.g. Primary teacher, Mathematics"></div>
+        <div class="form-row"><label for="applicant-experience">Teaching experience <span>*</span></label><textarea id="applicant-experience" name="experience" required minlength="10" maxlength="2000" rows="4" placeholder="Summarise your teaching experience and age groups taught"></textarea></div>
+        <div class="form-row"><label for="applicant-qualification">Qualifications <span>*</span></label><textarea id="applicant-qualification" name="qualification" required minlength="2" maxlength="1000" rows="3" placeholder="List relevant qualifications and institutions"></textarea></div>
+        <div class="form-row"><label for="applicant-message">Additional information <span class="optional">(optional)</span></label><textarea id="applicant-message" name="message" maxlength="1500" rows="3" placeholder="Anything else you would like the administrator to know"></textarea></div>
+        <label class="check-row"><input type="checkbox" name="consent" required> <span>I agree that the school may use these details to review my job application.</span></label>
+        <button class="button form-submit" type="submit">Submit application <span aria-hidden="true">→</span></button>
+        <p class="form-footnote">Prototype only · Do not enter sensitive personal information.</p>
+        <div id="teacher-application-feedback" class="form-feedback" role="status" aria-live="polite"></div>
+      </form>
+    </div></section>
+  </main>
+  <footer class="site-footer"><div class="container footer-bottom"><span>© <span id="current-year"></span> Adonai International School.</span><a href="index.html">Back to homepage ↑</a></div></footer>
+</body>
+</html>

@@ -52,11 +52,47 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  const teacherApplicationForm = document.getElementById("teacher-application-form");
+  const teacherApplicationFeedback = document.getElementById("teacher-application-feedback");
+  if (teacherApplicationForm && teacherApplicationFeedback) {
+    teacherApplicationForm.addEventListener("submit", event => {
+      event.preventDefault();
+      if (!teacherApplicationForm.reportValidity()) return;
+      const formData = new FormData(teacherApplicationForm);
+      const application = {
+        id: `JOB-${Date.now()}`,
+        name: String(formData.get("name") || "").trim(),
+        email: String(formData.get("email") || "").trim(),
+        phone: String(formData.get("phone") || "").trim(),
+        role: String(formData.get("role") || "").trim(),
+        experience: String(formData.get("experience") || "").trim(),
+        qualification: String(formData.get("qualification") || "").trim(),
+        message: String(formData.get("message") || "").trim(),
+        status: "Pending review",
+        submittedAt: new Date().toISOString()
+      };
+      try {
+        const key = "adonai_demo_teacher_applications_v1";
+        const records = JSON.parse(localStorage.getItem(key) || "[]");
+        if (!Array.isArray(records)) throw new Error("Saved teacher applications are not a list.");
+        records.push(application);
+        localStorage.setItem(key, JSON.stringify(records));
+        teacherApplicationFeedback.textContent = `Application saved in this browser. Reference: ${application.id}. It has not been sent to the school.`;
+        teacherApplicationFeedback.classList.add("visible");
+        teacherApplicationForm.reset();
+      } catch (error) {
+        console.error("Could not save teacher application.", error);
+        teacherApplicationFeedback.textContent = "The browser could not save this application. Check browser storage settings and try again.";
+        teacherApplicationFeedback.classList.add("visible");
+      }
+    });
+  }
+
   const portalFeedback = document.getElementById("portal-feedback");
   document.querySelectorAll("[data-role]").forEach(button => {
     button.addEventListener("click", () => {
       if (button.dataset.role === "Administrator") {
-        window.location.href = "admin/dashboard.html";
+        window.location.href = "dashboard.html";
         return;
       }
       if (button.dataset.role === "Student / Parent") {
@@ -74,6 +110,99 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
+/* ===== Demo teacher application review ===== */
+(() => {
+  "use strict";
+  const STORAGE_KEY = "adonai_demo_teacher_applications_v1";
+  const STATUSES = ["Pending review", "Under review", "Shortlisted", "Declined"];
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[character]));
+  const isValidApplication = application => application && typeof application === "object" &&
+    ["id", "name", "email", "phone", "role", "experience", "qualification", "submittedAt"].every(key => typeof application[key] === "string") &&
+    (application.message === undefined || typeof application.message === "string");
+
+  function readApplications() {
+    const applications = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    if (!Array.isArray(applications) || !applications.every(isValidApplication)) {
+      throw new Error("Saved teacher applications have an invalid format.");
+    }
+    return applications;
+  }
+
+  function renderApplications(container, feedback) {
+    let applications;
+    try {
+      applications = readApplications();
+    } catch (error) {
+      console.error("Could not load teacher applications.", error);
+      feedback.textContent = "Teacher applications could not be loaded from this browser.";
+      container.replaceChildren();
+      return;
+    }
+
+    feedback.textContent = applications.length
+      ? `${applications.length} application${applications.length === 1 ? "" : "s"} saved in this browser.`
+      : "No teacher applications have been submitted in this browser.";
+    container.innerHTML = applications.length ? applications.map(application => {
+      const status = STATUSES.includes(application.status) ? application.status : "Pending review";
+      const submittedAt = application.submittedAt ? new Date(application.submittedAt).toLocaleString() : "Date unavailable";
+      return `<article class="application-review-card">
+        <div class="application-review-heading"><div><h3>${escapeHtml(application.name)}</h3><p>${escapeHtml(application.role)} · Submitted ${escapeHtml(submittedAt)}</p></div>
+          <label class="application-status">Review status<select data-application-status data-id="${escapeHtml(application.id)}">${STATUSES.map(option => `<option${option === status ? " selected" : ""}>${option}</option>`).join("")}</select></label>
+        </div>
+        <dl class="application-details">
+          <div><dt>Email</dt><dd>${escapeHtml(application.email)}</dd></div>
+          <div><dt>Phone</dt><dd>${escapeHtml(application.phone)}</dd></div>
+          <div><dt>Qualifications</dt><dd>${escapeHtml(application.qualification)}</dd></div>
+          <div><dt>Teaching experience</dt><dd>${escapeHtml(application.experience)}</dd></div>
+          ${application.message ? `<div class="application-additional"><dt>Additional information</dt><dd>${escapeHtml(application.message)}</dd></div>` : ""}
+          <div><dt>Reference</dt><dd>${escapeHtml(application.id)}</dd></div>
+        </dl>
+      </article>`;
+    }).join("") : '<p class="application-empty-state">Submitted applications will appear here for review.</p>';
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const container = document.getElementById("teacher-application-list");
+    const feedback = document.getElementById("teacher-application-review-feedback");
+    if (!container || !feedback) return;
+    renderApplications(container, feedback);
+    container.addEventListener("change", event => {
+      if (!(event.target instanceof Element)) return;
+      const select = event.target.closest("[data-application-status]");
+      if (!select || !STATUSES.includes(select.value)) return;
+      try {
+        const applications = readApplications();
+        const application = applications.find(record => record.id === select.dataset.id);
+        if (!application) throw new Error("The selected application was not found.");
+        application.status = select.value;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(applications));
+        renderApplications(container, feedback);
+      } catch (error) {
+        console.error("Could not update teacher application status.", error);
+        feedback.textContent = "The review status could not be saved. Check browser storage settings and try again.";
+      }
+    });
+  });
+})();
+
+// Fictional term results shared by the student portal and administrator progress views.
+const DEMO_ACADEMICS = {
+  "AD-2026-001": {average:84, term:"Term 1", subjects:[["English Language",86],["Mathematics",89],["Science",82],["Computing",91],["Social Studies",78],["Creative Arts",80]], comment:"Ama has shown good effort and a positive attitude toward learning. Continue practising problem-solving and reading regularly."},
+  "AD-2026-002": {average:77, term:"Term 1", subjects:[["English Language",79],["Mathematics",74],["Integrated Science",81],["Computing",85],["Social Studies",72],["French",71]], comment:"Kojo participates well in class. More consistent revision and completion of assignments will support further progress."},
+  "AD-2026-003": {average:88, term:"Term 1", subjects:[["Language and Literacy",90],["Numeracy",86],["Our World",88],["Creative Activities",89]], comment:"Efua is developing confidence and curiosity in classroom activities. Keep encouraging reading, counting and creative play."},
+  "AD-2026-004": {average:69, term:"Term 1", subjects:[["English Language",71],["Core Mathematics",64],["Integrated Science",70],["Social Studies",73],["Computing",67],["Elective Mathematics",69]], comment:"Kofi should maintain a steady study timetable and seek support in topics that need further practice."},
+  "AD-2026-005": {average:81, term:"Term 1", subjects:[["English Language",83],["Mathematics",85],["Science",79],["Computing",82],["Our World",76]], comment:"Abena is making steady progress. Regular reading and careful checking of written work are encouraged."},
+  "AD-2026-006": {average:74, term:"Term 1", subjects:[["English Language",76],["Mathematics",71],["Integrated Science",75],["Computing",80],["Social Studies",68]], comment:"Yaw is progressing well in practical activities. Focused revision of class notes will help strengthen results."}
+};
+
+const DEMO_TEACHER_ASSIGNMENTS = [
+  {teacher:"Akua Mensah", level:"Early Years", className:"Kindergarten 2", subject:"Language and Literacy"},
+  {teacher:"Daniel Ofori", level:"Primary School", className:"Primary 4", subject:"Science"},
+  {teacher:"Nana Owusu", level:"Primary School", className:"Primary 5", subject:"Mathematics"},
+  {teacher:"Kwame Asante", level:"Junior High School", className:"JHS 1", subject:"Computing"},
+  {teacher:"Esi Boateng", level:"Junior High School", className:"JHS 2", subject:"Integrated Science"},
+  {teacher:"Yaw Addo", level:"Senior High School", className:"SHS 1", subject:"Core Mathematics"}
+];
 
 /* ===== Administrator dashboard behavior ===== */
 (() => {
@@ -169,6 +298,60 @@ document.addEventListener("DOMContentLoaded", () => {
     byId("sidebar-student-count").textContent = students.length;
   }
 
+  function renderProgress() {
+    const studentsWithResults = students.filter(student => {
+      const results = DEMO_ACADEMICS[student.id];
+      return student.status === "Active" && results && Number.isFinite(results.average);
+    });
+    const schoolAverage = studentsWithResults.length
+      ? Math.round(studentsWithResults.reduce((total, student) => total + DEMO_ACADEMICS[student.id].average, 0) / studentsWithResults.length)
+      : null;
+    byId("progress-student-count").textContent = `${studentsWithResults.length} / ${students.filter(student => student.status === "Active").length}`;
+    byId("progress-school-average").textContent = schoolAverage === null ? "—" : `${schoolAverage}%`;
+    byId("progress-teacher-count").textContent = DEMO_TEACHER_ASSIGNMENTS.length;
+
+    const studentList = byId("student-progress-list");
+    studentList.innerHTML = students.filter(student => student.status === "Active")
+      .sort((a, b) => `${a.lastName} ${a.firstName}`.localeCompare(`${b.lastName} ${b.firstName}`))
+      .map(student => {
+        const result = DEMO_ACADEMICS[student.id];
+        if (!result || !Number.isFinite(result.average)) {
+          return `<article class="progress-card"><div class="progress-card-heading"><div><h4>${escapeHtml(student.firstName)} ${escapeHtml(student.lastName)}</h4><p>${escapeHtml(student.level)} · ${escapeHtml(student.className)}</p></div><span class="progress-state progress-state-empty">No results</span></div><p class="progress-unavailable">No academic results are recorded for this student.</p></article>`;
+        }
+        const subjects = result.subjects.map(([subject, score]) =>
+          `<li><span>${escapeHtml(subject)}</span><strong>${escapeHtml(score)}%</strong></li>`
+        ).join("");
+        return `<article class="progress-card">
+          <div class="progress-card-heading"><div><h4>${escapeHtml(student.firstName)} ${escapeHtml(student.lastName)}</h4><p>${escapeHtml(student.level)} · ${escapeHtml(student.className)} · ${escapeHtml(result.term)}</p></div><strong class="progress-average">${escapeHtml(result.average)}%</strong></div>
+          <div class="progress-bar" role="img" aria-label="Average score ${escapeHtml(result.average)} percent"><span style="width:${Math.max(0, Math.min(100, result.average))}%"></span></div>
+          <div class="progress-meta"><span>${result.subjects.length} subjects assessed</span><span>Term average</span></div>
+          <details class="progress-details"><summary>View subject results</summary><ul>${subjects}</ul><p>${escapeHtml(result.comment)}</p></details>
+        </article>`;
+      }).join("") || '<p class="progress-empty-state">No active students to track.</p>';
+
+    const teacherList = byId("teacher-progress-list");
+    teacherList.innerHTML = DEMO_TEACHER_ASSIGNMENTS.map(assignment => {
+      const classStudents = students.filter(student =>
+        student.status === "Active" && student.level === assignment.level && student.className === assignment.className
+      );
+      const results = classStudents.map(student => {
+        const result = DEMO_ACADEMICS[student.id];
+        const subjectResult = result && result.subjects.find(([subject]) => subject === assignment.subject);
+        return subjectResult ? subjectResult[1] : null;
+      }).filter(Number.isFinite);
+      const completion = classStudents.length ? Math.round(results.length / classStudents.length * 100) : 0;
+      const average = results.length ? Math.round(results.reduce((total, score) => total + score, 0) / results.length) : null;
+      const summary = classStudents.length
+        ? `${results.length} of ${classStudents.length} active student${classStudents.length === 1 ? "" : "s"} assessed`
+        : "No active students in this class";
+      return `<article class="progress-card teacher-progress-card">
+        <div class="progress-card-heading"><div><h4>${escapeHtml(assignment.teacher)}</h4><p>${escapeHtml(assignment.subject)} · ${escapeHtml(assignment.className)}</p></div><span class="progress-state">${average === null ? "Awaiting results" : `${average}% class average`}</span></div>
+        <div class="progress-bar" role="img" aria-label="Gradebook ${completion} percent complete"><span style="width:${completion}%"></span></div>
+        <div class="progress-meta"><span>${escapeHtml(summary)}</span><span>${completion}% gradebook coverage</span></div>
+      </article>`;
+    }).join("");
+  }
+
   function getFilteredStudents() {
     const query = byId("student-search").value.trim().toLowerCase();
     const level = byId("level-filter").value;
@@ -210,6 +393,7 @@ document.addEventListener("DOMContentLoaded", () => {
     byId("selection-summary").textContent = selectedIds.size ? `${selectedIds.size} student${selectedIds.size === 1 ? "" : "s"} selected` : "No students selected";
     byId("delete-selected").disabled = selectedIds.size === 0;
     renderStats();
+    renderProgress();
   }
 
   function refreshFilters() {
@@ -459,14 +643,6 @@ document.addEventListener("DOMContentLoaded", () => {
   let toastTimer;
 
   // Fictional demonstration data only. Replace with protected server data in production.
-  const DEMO_ACADEMICS = {
-    "AD-2026-001": {average:84, term:"Term 1", subjects:[["English Language",86],["Mathematics",89],["Science",82],["Computing",91],["Social Studies",78],["Creative Arts",80]], comment:"Ama has shown good effort and a positive attitude toward learning. Continue practising problem-solving and reading regularly."},
-    "AD-2026-002": {average:77, term:"Term 1", subjects:[["English Language",79],["Mathematics",74],["Integrated Science",81],["Computing",85],["Social Studies",72],["French",71]], comment:"Kojo participates well in class. More consistent revision and completion of assignments will support further progress."},
-    "AD-2026-003": {average:88, term:"Term 1", subjects:[["Language and Literacy",90],["Numeracy",86],["Our World",88],["Creative Activities",89]], comment:"Efua is developing confidence and curiosity in classroom activities. Keep encouraging reading, counting and creative play."},
-    "AD-2026-004": {average:69, term:"Term 1", subjects:[["English Language",71],["Core Mathematics",64],["Integrated Science",70],["Social Studies",73],["Computing",67],["Elective Mathematics",69]], comment:"Kofi should maintain a steady study timetable and seek support in topics that need further practice."},
-    "AD-2026-005": {average:81, term:"Term 1", subjects:[["English Language",83],["Mathematics",85],["Science",79],["Computing",82],["Our World",76]], comment:"Abena is making steady progress. Regular reading and careful checking of written work are encouraged."},
-    "AD-2026-006": {average:74, term:"Term 1", subjects:[["English Language",76],["Mathematics",71],["Integrated Science",75],["Computing",80],["Social Studies",68]], comment:"Yaw is progressing well in practical activities. Focused revision of class notes will help strengthen results."}
-  };
   const DEMO_FEES = {
     "AD-2026-001": {total:3200,paid:2400,items:[["Tuition",2200,1800,"2026-09-05"],["Learning materials",450,450,"2026-09-05"],["Activities and ICT",550,150,"2026-09-10"]]},
     "AD-2026-002": {total:3600,paid:3000,items:[["Tuition",2500,2200,"2026-09-05"],["Learning materials",500,500,"2026-09-05"],["Activities and ICT",600,300,"2026-09-11"]]},

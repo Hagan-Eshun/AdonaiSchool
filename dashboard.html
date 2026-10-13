@@ -4,19 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Administrator dashboard for Adonai International School.">
-  <title>Students | Adonai School Management</title>
+  <title>Administrator Dashboard | Adonai School Management</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <script src="../js/app.js" defer></script>
+  <link rel="stylesheet" href="admin-progress.css">
+  <script src="js/app.js" defer></script>
   <link rel="icon" href="images/Mlogo.jpg" type="image/x-icon">
 
 </head>
 <body class="admin-body">
   <div class="admin-shell">
     <aside class="sidebar" id="sidebar">
-      <a class="admin-brand" href="../index.html">
+      <a class="admin-brand" href="index.html">
         <span class="brand-mark">A<span>+</span></span>
         <span class="brand-copy"><strong>ADONAI</strong><small>INTERNATIONAL SCHOOL</small></span>
       </a>
@@ -24,21 +25,21 @@
       <nav class="side-nav" aria-label="Administrator navigation">
         <a class="side-link active" href="dashboard.html"><span>▦</span> Overview</a>
         <a class="side-link" href="#students-section"><span>♙</span> Student records <span class="nav-count" id="sidebar-student-count">0</span></a>
-        <a class="side-link" href="#students-section" data-not-ready="Classes"><span>▤</span> Classes</a>
-        <a class="side-link" href="#students-section" data-not-ready="Teachers"><span>♧</span> Teachers</a>
-        <a class="side-link" href="../admissions.html"><span>✉</span> Admissions</a>
+        <a class="side-link" href="#progress-section"><span>▤</span> Progress tracking</a>
+        <a class="side-link" href="#teacher-progress"><span>♧</span> Teacher progress</a>
+        <a class="side-link" href="#teacher-applications"><span>✉</span> Teacher applications</a>
         <a class="side-link" href="#students-section" data-not-ready="Subjects"><span>▧</span> Subjects</a>
       </nav>
       <div class="sidebar-label sidebar-label-lower">SYSTEM</div>
       <nav class="side-nav">
         <a class="side-link" href="#settings-section"><span>⚙</span> Settings</a>
-        <a class="side-link" href="../index.html"><span>↗</span> View public website</a>
+        <a class="side-link" href="index.html"><span>↗</span> View public website</a>
       </nav>
       <div class="sidebar-bottom">
         <div class="sidebar-help-icon">?</div>
         <strong>Need assistance?</strong>
         <p>This dashboard is a frontend prototype. Authentication and shared database access come later.</p>
-        <a href="../index.html">Return to school website →</a>
+        <a href="index.html">Return to school website →</a>
       </div>
       <div class="sidebar-user"><div class="user-avatar">AD</div><div><strong>School Administrator</strong><small>Demo workspace</small></div><span class="user-menu">•••</span></div>
     </aside>
@@ -78,8 +79,33 @@
           <div class="table-footer"><span id="selection-summary">No students selected</span><div class="table-footer-actions"><button class="button button-outline button-small" id="delete-selected" type="button" disabled>Delete selected</button><button class="button button-outline button-small" id="export-visible" type="button">Export CSV</button></div></div>
         </section>
 
+        <section class="panel progress-tracking-panel" id="progress-section">
+          <div class="panel-heading"><div><div class="eyebrow">LEARNING & TEACHING</div><h2>Progress tracking</h2><p>Track student results and review teaching assignment coverage.</p></div><span class="demo-label"><span></span> Term 1 demo data</span></div>
+          <div class="progress-summary-grid" aria-label="Progress summary">
+            <article><span>Active students with results</span><strong id="progress-student-count">0 / 0</strong></article>
+            <article><span>Average student result</span><strong id="progress-school-average">—</strong></article>
+            <article><span>Teaching assignments</span><strong id="progress-teacher-count">0</strong></article>
+          </div>
+          <div class="progress-subsection">
+            <div class="progress-subsection-heading"><h3>Student academic progress</h3><p>Review each active student's term average and subject results.</p></div>
+            <div class="progress-card-grid" id="student-progress-list"></div>
+          </div>
+          <div class="progress-subsection" id="teacher-progress">
+            <div class="progress-subsection-heading"><h3>Teacher assignments & class progress</h3><p>Gradebook coverage is the share of active students in each assigned class with a recorded result for that subject.</p></div>
+            <div class="progress-card-grid" id="teacher-progress-list"></div>
+          </div>
+          <p class="progress-disclaimer">These student results and teacher assignments are fictional samples for this browser prototype, not official school records. New students show no results until results are connected. For live progress across devices, this dashboard needs a secure shared database and authenticated teacher/admin accounts.</p>
+        </section>
+
+        <section class="panel teacher-applications-panel" id="teacher-applications">
+          <div class="panel-heading"><div><div class="eyebrow">RECRUITMENT</div><h2>Teacher applications</h2><p>Review applicant details and update each application's status.</p></div><a class="button button-small" href="teacher-application.html">Open application form <span>↗</span></a></div>
+          <p class="application-review-feedback" id="teacher-application-review-feedback" role="status" aria-live="polite"></p>
+          <div class="application-review-list" id="teacher-application-list"></div>
+          <p class="application-storage-note">Demo workspace · Applications and review statuses are stored in this browser only. This page has no administrator authentication.</p>
+        </section>
+
         <section class="bottom-grid" id="settings-section">
-          <article class="panel quick-panel"><div class="panel-heading compact"><div><div class="eyebrow">QUICK ACTIONS</div><h2>Manage your school</h2></div></div><div class="quick-links"><button type="button" data-not-ready="Classes"><span class="quick-icon quick-blue">▤</span><span><strong>Manage classes</strong><small>Organise school classes</small></span><b>→</b></button><button type="button" data-not-ready="Teachers"><span class="quick-icon quick-gold">♧</span><span><strong>Manage teachers</strong><small>Staff records and assignments</small></span><b>→</b></button><a href="../admissions.html"><span class="quick-icon quick-green">✉</span><span><strong>Admissions enquiries</strong><small>View the public enquiry form</small></span><b>→</b></a></div></article>
+          <article class="panel quick-panel"><div class="panel-heading compact"><div><div class="eyebrow">QUICK ACTIONS</div><h2>Manage your school</h2></div></div><div class="quick-links"><button type="button" data-not-ready="Classes"><span class="quick-icon quick-blue">▤</span><span><strong>Manage classes</strong><small>Organise school classes</small></span><b>→</b></button><button type="button" data-not-ready="Teachers"><span class="quick-icon quick-gold">♧</span><span><strong>Manage teachers</strong><small>Staff records and assignments</small></span><b>→</b></button><a href="admissions.html"><span class="quick-icon quick-green">✉</span><span><strong>Admissions enquiries</strong><small>View the public enquiry form</small></span><b>→</b></a></div></article>
           <article class="panel system-panel"><div class="panel-heading compact"><div><div class="eyebrow">SYSTEM STATUS</div><h2>Prototype information</h2></div><span class="system-indicator">DEMO</span></div><div class="system-row"><span>Student storage</span><strong><span class="system-dot"></span> This browser</strong></div><div class="system-row"><span>Authentication</span><strong>Not connected</strong></div><div class="system-row"><span>Shared database</span><strong>Not connected</strong></div><p class="system-note">Use fictional data only until a secure backend and access controls are implemented.</p></article>
         </section>
         <footer class="admin-footer"><span>© <span id="current-year"></span> Adonai International School</span><span>Administrator workspace · Frontend prototype</span></footer>
