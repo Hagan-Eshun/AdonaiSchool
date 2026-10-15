@@ -52,6 +52,24 @@
       </header>
 
       <div class="dashboard-content">
+        <section class="recruitment-overview" aria-label="Teacher recruitment overview">
+          <article class="recruitment-summary recruitment-stages">
+            <h2><span aria-hidden="true">▥</span> Candidate Stages</h2>
+            <div class="recruitment-metrics">
+              <button class="recruitment-metric" type="button" data-application-stage="application" aria-controls="teacher-application-list" aria-expanded="false"><span class="metric-label application-label">▣ <span>Application</span></span><strong id="stage-application-count">0</strong><small>Awaiting review</small></button>
+              <button class="recruitment-metric" type="button" data-application-stage="shortlist" aria-controls="teacher-application-list" aria-expanded="false"><span class="metric-label shortlist-label">☷ <span>Shortlist</span></span><strong id="stage-shortlist-count">0</strong><small>Avg. time in stage: <b>—</b></small></button>
+              <button class="recruitment-metric" type="button" data-application-stage="interview" aria-controls="teacher-application-list" aria-expanded="false"><span class="metric-label interview-label">♙ <span>Interview</span></span><strong id="stage-interview-count">0</strong><small>Avg. time in stage: <b>—</b></small></button>
+              <button class="recruitment-metric" type="button" data-application-stage="offer" aria-controls="teacher-application-list" aria-expanded="false"><span class="metric-label offer-label">▣ <span>Offer</span></span><strong id="stage-offer-count">0</strong><small>Avg. time in stage: <b>—</b></small></button>
+            </div>
+          </article>
+          <article class="recruitment-summary recruitment-decisions">
+            <h2><span aria-hidden="true">⚒</span> Final Decision</h2>
+            <div class="recruitment-metrics">
+              <button class="recruitment-metric" type="button" data-application-stage="hired" aria-controls="teacher-application-list" aria-expanded="false"><span class="metric-label hired-label">▱ <span>Hired</span></span><strong id="stage-hired-count">0</strong><small>Acceptance rate: <b id="hired-rate">0%</b></small></button>
+              <button class="recruitment-metric" type="button" data-application-stage="rejected" aria-controls="teacher-application-list" aria-expanded="false"><span class="metric-label rejected-label">⊗ <span>Rejected</span></span><strong id="stage-rejected-count">0</strong><small>Rejection rate: <b id="rejected-rate">0%</b></small></button>
+            </div>
+          </article>
+        </section>
         <section class="welcome-row">
           <div><div class="eyebrow">SCHOOL ADMINISTRATION</div><h1>Good day, Administrator <span>✦</span></h1><p>Here is an overview of your school records and enrolment.</p></div>
           <button class="button" id="add-student-top" type="button"><span>＋</span> Register student</button>
@@ -87,11 +105,30 @@
             <article><span>Teaching assignments</span><strong id="progress-teacher-count">0</strong></article>
           </div>
           <div class="progress-subsection">
-            <div class="progress-subsection-heading"><h3>Student academic progress</h3><p>Review each active student's term average and subject results.</p></div>
-            <div class="progress-card-grid" id="student-progress-list"></div>
+            <div class="progress-subsection-heading"><h3>Student academic progress</h3><p>Compare term averages for active students, then review detailed results grouped by class.</p></div>
+            <div class="progress-chart-panel">
+              <div class="progress-chart-heading"><strong>Student term averages</strong><span>Scores by student · 0–100%</span></div>
+              <div class="progress-chart" id="student-progress-chart" aria-label="Student academic progress chart"></div>
+            </div>
+            <div class="progress-results-toolbar">
+              <label for="progress-class-filter">Show class</label>
+              <select id="progress-class-filter" aria-label="Filter student results by class"><option value="">All classes</option></select>
+              <span id="progress-results-count">0 students</span>
+            </div>
+            <div class="table-wrap progress-results-table-wrap">
+              <table class="progress-results-table">
+                <thead><tr><th>STUDENT</th><th>STUDENT ID</th><th>CLASS</th><th>TERM</th><th>SUBJECT RESULTS</th><th>AVERAGE</th></tr></thead>
+                <tbody id="student-progress-list"></tbody>
+              </table>
+            </div>
+            <p class="progress-results-empty" id="progress-results-empty" hidden>No active students are available for this class.</p>
           </div>
           <div class="progress-subsection" id="teacher-progress">
             <div class="progress-subsection-heading"><h3>Teacher assignments & class progress</h3><p>Gradebook coverage is the share of active students in each assigned class with a recorded result for that subject.</p></div>
+            <div class="progress-chart-panel">
+              <div class="progress-chart-heading"><strong>Teacher class averages</strong><span>Class results by assignment · 0–100%</span></div>
+              <div class="progress-chart" id="teacher-progress-chart" aria-label="Teacher class average chart"></div>
+            </div>
             <div class="progress-card-grid" id="teacher-progress-list"></div>
           </div>
           <p class="progress-disclaimer">These student results and teacher assignments are fictional samples for this browser prototype, not official school records. New students show no results until results are connected. For live progress across devices, this dashboard needs a secure shared database and authenticated teacher/admin accounts.</p>
@@ -100,6 +137,7 @@
         <section class="panel teacher-applications-panel" id="teacher-applications">
           <div class="panel-heading"><div><div class="eyebrow">RECRUITMENT</div><h2>Teacher applications</h2><p>Review applicant details and update each application's status.</p></div><a class="button button-small" href="teacher-application.html">Open application form <span>↗</span></a></div>
           <p class="application-review-feedback" id="teacher-application-review-feedback" role="status" aria-live="polite"></p>
+          <div class="application-results-toolbar"><p id="application-results-label">Showing all applications</p><button class="button button-outline button-small" id="show-all-applications" type="button" hidden>Show all applicants</button></div>
           <div class="application-review-list" id="teacher-application-list"></div>
           <p class="application-storage-note">Demo workspace · Applications and review statuses are stored in this browser only. This page has no administrator authentication.</p>
         </section>

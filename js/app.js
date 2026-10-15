@@ -114,11 +114,22 @@ document.addEventListener("DOMContentLoaded", () => {
 (() => {
   "use strict";
   const STORAGE_KEY = "adonai_demo_teacher_applications_v1";
-  const STATUSES = ["Pending review", "Under review", "Shortlisted", "Declined"];
+  const STATUSES = ["Pending review", "Under review", "Shortlisted", "Interview", "Offer", "Hired", "Rejected", "Declined"];
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[character]));
+  const STAGE_LABELS = {application:"Applications", shortlist:"Shortlisted", interview:"Interviews", offer:"Offers", hired:"Hired", rejected:"Rejected"};
+  const stageForStatus = status => {
+    if (status === "Pending review") return "application";
+    if (status === "Under review" || status === "Shortlisted") return "shortlist";
+    if (status === "Interview") return "interview";
+    if (status === "Offer") return "offer";
+    if (status === "Hired") return "hired";
+    if (status === "Rejected" || status === "Declined") return "rejected";
+    return "";
+  };
   const isValidApplication = application => application && typeof application === "object" &&
     ["id", "name", "email", "phone", "role", "experience", "qualification", "submittedAt"].every(key => typeof application[key] === "string") &&
     (application.message === undefined || typeof application.message === "string");
+  let activeStageFilter = "";
 
   function readApplications() {
     const applications = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -142,7 +153,42 @@ document.addEventListener("DOMContentLoaded", () => {
     feedback.textContent = applications.length
       ? `${applications.length} application${applications.length === 1 ? "" : "s"} saved in this browser.`
       : "No teacher applications have been submitted in this browser.";
-    container.innerHTML = applications.length ? applications.map(application => {
+    const counts = {application:0, shortlist:0, interview:0, offer:0, hired:0, rejected:0};
+    applications.forEach(application => {
+      const status = application.status;
+      if (status === "Pending review") counts.application++;
+      else if (status === "Under review" || status === "Shortlisted") counts.shortlist++;
+      else if (status === "Interview") counts.interview++;
+      else if (status === "Offer") counts.offer++;
+      else if (status === "Hired") counts.hired++;
+      else if (status === "Rejected" || status === "Declined") counts.rejected++;
+    });
+    Object.entries(counts).forEach(([stage, count]) => {
+      const target = document.getElementById(`stage-${stage}-count`);
+      if (target) target.textContent = count;
+    });
+    const total = applications.length;
+    const hiredRate = document.getElementById("hired-rate");
+    const rejectedRate = document.getElementById("rejected-rate");
+    if (hiredRate) hiredRate.textContent = `${total ? (counts.hired / total * 100).toFixed(1) : "0.0"}%`;
+    if (rejectedRate) rejectedRate.textContent = `${total ? (counts.rejected / total * 100).toFixed(1) : "0.0"}%`;
+    const visibleApplications = activeStageFilter
+      ? applications.filter(application => stageForStatus(application.status) === activeStageFilter)
+      : applications;
+    const resultsLabel = document.getElementById("application-results-label");
+    const showAllButton = document.getElementById("show-all-applications");
+    if (resultsLabel) {
+      resultsLabel.textContent = activeStageFilter
+        ? `${STAGE_LABELS[activeStageFilter]} · ${visibleApplications.length} applicant${visibleApplications.length === 1 ? "" : "s"}`
+        : `Showing all ${applications.length} application${applications.length === 1 ? "" : "s"}`;
+    }
+    if (showAllButton) showAllButton.hidden = !activeStageFilter;
+    document.querySelectorAll("[data-application-stage]").forEach(button => {
+      const selected = button.dataset.applicationStage === activeStageFilter;
+      button.classList.toggle("is-selected", selected);
+      button.setAttribute("aria-expanded", String(selected));
+    });
+    container.innerHTML = visibleApplications.length ? visibleApplications.map(application => {
       const status = STATUSES.includes(application.status) ? application.status : "Pending review";
       const submittedAt = application.submittedAt ? new Date(application.submittedAt).toLocaleString() : "Date unavailable";
       return `<article class="application-review-card">
@@ -158,7 +204,9 @@ document.addEventListener("DOMContentLoaded", () => {
           <div><dt>Reference</dt><dd>${escapeHtml(application.id)}</dd></div>
         </dl>
       </article>`;
-    }).join("") : '<p class="application-empty-state">Submitted applications will appear here for review.</p>';
+    }).join("") : activeStageFilter
+      ? `<p class="application-empty-state">No ${STAGE_LABELS[activeStageFilter].toLowerCase()} applicants are available.</p>`
+      : '<p class="application-empty-state">Submitted applications will appear here for review.</p>';
   }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -166,6 +214,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const feedback = document.getElementById("teacher-application-review-feedback");
     if (!container || !feedback) return;
     renderApplications(container, feedback);
+    document.querySelectorAll("[data-application-stage]").forEach(button => {
+      button.addEventListener("click", () => {
+        activeStageFilter = button.dataset.applicationStage;
+        renderApplications(container, feedback);
+        document.getElementById("teacher-applications").scrollIntoView({behavior:"smooth", block:"start"});
+      });
+    });
+    document.getElementById("show-all-applications").addEventListener("click", () => {
+      activeStageFilter = "";
+      renderApplications(container, feedback);
+    });
     container.addEventListener("change", event => {
       if (!(event.target instanceof Element)) return;
       const select = event.target.closest("[data-application-status]");
@@ -298,6 +357,64 @@ const DEMO_TEACHER_ASSIGNMENTS = [
     byId("sidebar-student-count").textContent = students.length;
   }
 
+  function renderProgressChart(containerId, entries, emptyMessage) {
+    const chart = byId(containerId);
+    const sortedEntries = [...entries].sort((a, b) => {
+      if (a.value === null) return b.value === null ? a.label.localeCompare(b.label) : 1;
+      if (b.value === null) return -1;
+      return a.value - b.value || a.label.localeCompare(b.label);
+    });
+    const axis = `<div class="progress-chart-axis" aria-hidden="true"><span></span><div class="progress-chart-axis-track"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div><span></span></div>`;
+    const rows = sortedEntries.map(entry => {
+      const value = entry.value === null ? null : Math.max(0, Math.min(100, entry.value));
+      const detail = entry.detail ? `<small>${escapeHtml(entry.detail)}</small>` : "";
+      return `<div class="progress-chart-row${value === null ? " progress-chart-row-unavailable" : ""}">
+        <div class="progress-chart-label"><strong>${escapeHtml(entry.label)}</strong>${detail}</div>
+        <div class="progress-chart-track" role="img" aria-label="${escapeHtml(entry.label)}: ${value === null ? "no results recorded" : `${value}%`}" title="${value === null ? "No results recorded" : `${value}%`}">
+          ${value === null ? "" : `<span style="width:${value}%"></span>`}
+        </div>
+        <strong class="progress-chart-value">${value === null ? "—" : `${value}%`}</strong>
+      </div>`;
+    }).join("");
+    chart.innerHTML = sortedEntries.length
+      ? `${axis}<div class="progress-chart-rows">${rows}</div>`
+      : `<p class="progress-chart-empty">${escapeHtml(emptyMessage)}</p>`;
+  }
+
+  function renderProgressLineChart(containerId, entries, emptyMessage) {
+    const chart = byId(containerId);
+    const points = entries.filter(entry => Number.isFinite(entry.value))
+      .map(entry => ({...entry, value: Math.max(0, Math.min(100, entry.value))}));
+    if (!points.length) {
+      chart.innerHTML = `<p class="progress-chart-empty">${escapeHtml(emptyMessage)}</p>`;
+      return;
+    }
+    const width = 760, height = 300, left = 54, right = 18, top = 18, bottom = 42;
+    const plotWidth = width - left - right, plotHeight = height - top - bottom;
+    const x = index => points.length === 1 ? left + plotWidth / 2 : left + index * plotWidth / (points.length - 1);
+    const y = value => top + (100 - value) * plotHeight / 100;
+    const coords = points.map((point, index) => ({x:x(index), y:y(point.value), ...point}));
+    const path = coords.slice(0, -1).map((point, index) => {
+      const next = coords[index + 1], mid = (point.x + next.x) / 2;
+      return `${index ? "" : `M ${point.x} ${point.y} `}C ${mid} ${point.y}, ${mid} ${next.y}, ${next.x} ${next.y}`;
+    }).join(" ");
+    const grid = [0, 20, 40, 60, 80, 100].map(value => {
+      const yy = y(value);
+      return `<g><line x1="${left}" y1="${yy}" x2="${width-right}" y2="${yy}" class="chart-gridline"/><text x="${left-10}" y="${yy+4}" text-anchor="end" class="chart-axis-label">${value}%</text></g>`;
+    }).join("");
+    const tickIndexes = points.length <= 7 ? points.map((_, index) => index) : [0, Math.round((points.length-1)/4), Math.round((points.length-1)/2), Math.round((points.length-1)*3/4), points.length-1].filter((index, i, all) => all.indexOf(index) === i);
+    const ticks = tickIndexes.map(index => `<text x="${x(index)}" y="${height-13}" text-anchor="middle" class="chart-axis-label">${index+1}</text>`).join("");
+    const marks = coords.map(point => `<circle cx="${point.x}" cy="${point.y}" r="4.5" class="chart-point"><title>${escapeHtml(point.label)} — ${point.value}%${point.detail ? ` · ${escapeHtml(point.detail)}` : ""}</title></circle>`).join("");
+    const isStudent = containerId === "student-progress-chart";
+    const seriesLabel = isStudent ? "Term 1 student average" : "Teacher class average";
+    chart.innerHTML = `<div class="progress-chart-legend"><span class="chart-legend-dot"></span>${seriesLabel}</div>
+      <div class="progress-line-chart-wrap"><svg class="progress-line-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(seriesLabel)} by record, from 0 to 100 percent">
+        ${grid}<line x1="${left}" y1="${top+plotHeight}" x2="${width-right}" y2="${top+plotHeight}" class="chart-baseline"/>
+        ${path ? `<path d="${path}" class="chart-series-line"/>` : ""}${marks}${ticks}
+        <text x="${left + plotWidth/2}" y="${height-1}" text-anchor="middle" class="chart-axis-title">${isStudent ? "Student" : "Teacher assignment"} number</text>
+      </svg></div>`;
+  }
+
   function renderProgress() {
     const studentsWithResults = students.filter(student => {
       const results = DEMO_ACADEMICS[student.id];
@@ -310,27 +427,73 @@ const DEMO_TEACHER_ASSIGNMENTS = [
     byId("progress-school-average").textContent = schoolAverage === null ? "—" : `${schoolAverage}%`;
     byId("progress-teacher-count").textContent = DEMO_TEACHER_ASSIGNMENTS.length;
 
+    renderProgressLineChart("student-progress-chart", students.filter(student => student.status === "Active").map(student => {
+      const result = DEMO_ACADEMICS[student.id];
+      return {
+        label: `${student.firstName} ${student.lastName}`,
+        detail: `${student.level} · ${student.className} · ${student.status}`,
+        value: result && Number.isFinite(result.average) ? result.average : null
+      };
+    }), "No student records are available to chart.");
+
     const studentList = byId("student-progress-list");
-    studentList.innerHTML = students.filter(student => student.status === "Active")
-      .sort((a, b) => `${a.lastName} ${a.firstName}`.localeCompare(`${b.lastName} ${b.firstName}`))
-      .map(student => {
-        const result = DEMO_ACADEMICS[student.id];
-        if (!result || !Number.isFinite(result.average)) {
-          return `<article class="progress-card"><div class="progress-card-heading"><div><h4>${escapeHtml(student.firstName)} ${escapeHtml(student.lastName)}</h4><p>${escapeHtml(student.level)} · ${escapeHtml(student.className)}</p></div><span class="progress-state progress-state-empty">No results</span></div><p class="progress-unavailable">No academic results are recorded for this student.</p></article>`;
-        }
-        const subjects = result.subjects.map(([subject, score]) =>
+    const progressClassFilter = byId("progress-class-filter");
+    const selectedProgressClass = progressClassFilter.value;
+    const activeStudents = students.filter(student => student.status === "Active");
+    const classGroups = new Map();
+    activeStudents.forEach(student => {
+      const key = JSON.stringify([student.level, student.className]);
+      if (!classGroups.has(key)) classGroups.set(key, {level:student.level, className:student.className});
+    });
+    const orderedClasses = [...classGroups.entries()].sort((a, b) => {
+      const levelOrder = LEVELS.indexOf(a[1].level) - LEVELS.indexOf(b[1].level);
+      if (levelOrder) return levelOrder;
+      return (CLASS_MAP[a[1].level] || []).indexOf(a[1].className) -
+        (CLASS_MAP[b[1].level] || []).indexOf(b[1].className);
+    });
+    progressClassFilter.replaceChildren(new Option("All classes", ""));
+    orderedClasses.forEach(([key, group]) => {
+      progressClassFilter.add(new Option(`${group.className} · ${group.level}`, key));
+    });
+    if (classGroups.has(selectedProgressClass)) progressClassFilter.value = selectedProgressClass;
+    const filteredStudents = activeStudents.filter(student =>
+      !progressClassFilter.value || JSON.stringify([student.level, student.className]) === progressClassFilter.value
+    ).sort((a, b) => {
+      const levelOrder = LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level);
+      if (levelOrder) return levelOrder;
+      const classOrder = (CLASS_MAP[a.level] || []).indexOf(a.className) -
+        (CLASS_MAP[b.level] || []).indexOf(b.className);
+      return classOrder || `${a.lastName} ${a.firstName}`.localeCompare(`${b.lastName} ${b.firstName}`);
+    });
+    let previousClassKey = "";
+    studentList.innerHTML = filteredStudents.map(student => {
+      const classKey = JSON.stringify([student.level, student.className]);
+      const classHeading = classKey !== previousClassKey
+        ? `<tr class="progress-results-group"><th colspan="6">${escapeHtml(student.level)} · ${escapeHtml(student.className)}</th></tr>`
+        : "";
+      previousClassKey = classKey;
+      const result = DEMO_ACADEMICS[student.id];
+      const hasResult = result && Number.isFinite(result.average);
+      const subjects = hasResult
+        ? `<details class="progress-subject-details"><summary>View ${result.subjects.length} subject results</summary><ul>${result.subjects.map(([subject, score]) =>
           `<li><span>${escapeHtml(subject)}</span><strong>${escapeHtml(score)}%</strong></li>`
-        ).join("");
-        return `<article class="progress-card">
-          <div class="progress-card-heading"><div><h4>${escapeHtml(student.firstName)} ${escapeHtml(student.lastName)}</h4><p>${escapeHtml(student.level)} · ${escapeHtml(student.className)} · ${escapeHtml(result.term)}</p></div><strong class="progress-average">${escapeHtml(result.average)}%</strong></div>
-          <div class="progress-bar" role="img" aria-label="Average score ${escapeHtml(result.average)} percent"><span style="width:${Math.max(0, Math.min(100, result.average))}%"></span></div>
-          <div class="progress-meta"><span>${result.subjects.length} subjects assessed</span><span>Term average</span></div>
-          <details class="progress-details"><summary>View subject results</summary><ul>${subjects}</ul><p>${escapeHtml(result.comment)}</p></details>
-        </article>`;
-      }).join("") || '<p class="progress-empty-state">No active students to track.</p>';
+        ).join("")}</ul><p>${escapeHtml(result.comment)}</p></details>`
+        : '<span class="progress-results-unavailable">No results recorded</span>';
+      return `${classHeading}<tr>
+        <td><strong>${escapeHtml(student.firstName)} ${escapeHtml(student.lastName)}</strong></td>
+        <td>${escapeHtml(student.id)}</td>
+        <td>${escapeHtml(student.className)}</td>
+        <td>${hasResult ? escapeHtml(result.term) : "—"}</td>
+        <td>${subjects}</td>
+        <td>${hasResult ? `<strong class="progress-results-average">${escapeHtml(result.average)}%</strong>` : "—"}</td>
+      </tr>`;
+    }).join("");
+    byId("progress-results-count").textContent = `${filteredStudents.length} active student${filteredStudents.length === 1 ? "" : "s"}`;
+    byId("progress-results-empty").hidden = filteredStudents.length > 0;
+    studentList.closest(".progress-results-table-wrap").hidden = filteredStudents.length === 0;
 
     const teacherList = byId("teacher-progress-list");
-    teacherList.innerHTML = DEMO_TEACHER_ASSIGNMENTS.map(assignment => {
+    const teacherProgress = DEMO_TEACHER_ASSIGNMENTS.map(assignment => {
       const classStudents = students.filter(student =>
         student.status === "Active" && student.level === assignment.level && student.className === assignment.className
       );
@@ -344,10 +507,26 @@ const DEMO_TEACHER_ASSIGNMENTS = [
       const summary = classStudents.length
         ? `${results.length} of ${classStudents.length} active student${classStudents.length === 1 ? "" : "s"} assessed`
         : "No active students in this class";
+      return {
+        teacher: assignment.teacher,
+        subject: assignment.subject,
+        className: assignment.className,
+        studentCount: classStudents.length,
+        completion,
+        average,
+        summary
+      };
+    });
+    renderProgressLineChart("teacher-progress-chart", teacherProgress.map(progress => ({
+      label: progress.teacher,
+      detail: `${progress.subject} · ${progress.className}`,
+      value: progress.studentCount ? progress.average : null
+    })), "No teacher assignments are available to chart.");
+    teacherList.innerHTML = teacherProgress.map(progress => {
       return `<article class="progress-card teacher-progress-card">
-        <div class="progress-card-heading"><div><h4>${escapeHtml(assignment.teacher)}</h4><p>${escapeHtml(assignment.subject)} · ${escapeHtml(assignment.className)}</p></div><span class="progress-state">${average === null ? "Awaiting results" : `${average}% class average`}</span></div>
-        <div class="progress-bar" role="img" aria-label="Gradebook ${completion} percent complete"><span style="width:${completion}%"></span></div>
-        <div class="progress-meta"><span>${escapeHtml(summary)}</span><span>${completion}% gradebook coverage</span></div>
+        <div class="progress-card-heading"><div><h4>${escapeHtml(progress.teacher)}</h4><p>${escapeHtml(progress.subject)} · ${escapeHtml(progress.className)}</p></div><span class="progress-state">${progress.average === null ? "Awaiting results" : `${progress.average}% class average`}</span></div>
+        <div class="progress-bar" role="img" aria-label="Gradebook ${progress.completion} percent complete"><span style="width:${progress.completion}%"></span></div>
+        <div class="progress-meta"><span>${escapeHtml(progress.summary)}</span><span>${progress.completion}% gradebook coverage</span></div>
       </article>`;
     }).join("");
   }
@@ -556,6 +735,7 @@ const DEMO_TEACHER_ASSIGNMENTS = [
         renderTable();
       });
     });
+    byId("progress-class-filter").addEventListener("change", renderProgress);
     byId("reset-filters").addEventListener("click", resetFilters);
     ["add-student-top","add-student-panel","empty-add-student"].forEach(id => byId(id).addEventListener("click", () => openModal()));
     byId("close-modal").addEventListener("click", closeModal);

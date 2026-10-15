@@ -8,6 +8,24 @@ body.admin-body .progress-subsection-heading{margin-bottom:15px}
 body.admin-body .progress-subsection-heading h3{margin:0 0 5px;color:var(--navy);font-size:1rem}
 body.admin-body .progress-subsection-heading p{margin:0;color:#7c8995;font-size:.72rem;line-height:1.7}
 body.admin-body .progress-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+body.admin-body .progress-chart-panel{margin-bottom:16px;padding:15px;border:1px solid #e8edf1;border-radius:9px;background:#fbfcfd}
+body.admin-body .progress-chart-heading{display:flex;justify-content:space-between;gap:12px;margin-bottom:15px;color:#526576;font-size:.69rem}
+body.admin-body .progress-chart-heading strong{color:var(--navy);font-size:.75rem}
+body.admin-body .progress-chart-heading span{color:#84919d}
+body.admin-body .progress-chart-axis,body.admin-body .progress-chart-row{display:grid;grid-template-columns:minmax(125px,190px) minmax(0,1fr) 44px;align-items:center;gap:12px}
+body.admin-body .progress-chart-axis{margin-bottom:7px;color:#84919d;font-size:.6rem}
+body.admin-body .progress-chart-axis-track{display:flex;justify-content:space-between}
+body.admin-body .progress-chart-rows{display:grid;gap:9px}
+body.admin-body .progress-chart-row{min-height:28px}
+body.admin-body .progress-chart-label{display:flex;min-width:0;flex-direction:column}
+body.admin-body .progress-chart-label strong{overflow:hidden;color:#526576;font-size:.67rem;text-overflow:ellipsis;white-space:nowrap}
+body.admin-body .progress-chart-label small{overflow:hidden;color:#929da7;font-size:.59rem;text-overflow:ellipsis;white-space:nowrap}
+body.admin-body .progress-chart-track{height:10px;overflow:hidden;border-radius:10px;background-color:#edf1f4;background-image:linear-gradient(to right,transparent calc(25% - 1px),#dce3e8 calc(25% - 1px),#dce3e8 25%,transparent 25%,transparent calc(50% - 1px),#dce3e8 calc(50% - 1px),#dce3e8 50%,transparent 50%,transparent calc(75% - 1px),#dce3e8 calc(75% - 1px),#dce3e8 75%,transparent 75%)}
+body.admin-body .progress-chart-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#6b9b7e,#3c8965)}
+body.admin-body .progress-chart-value{color:#286b50;font:800 .68rem Manrope,sans-serif;text-align:right}
+body.admin-body .progress-chart-row-unavailable .progress-chart-track{background-image:none}
+body.admin-body .progress-chart-row-unavailable .progress-chart-value{color:#87939f}
+body.admin-body .progress-chart-empty{margin:10px 0 0;color:#87939f;font-size:.7rem}
 body.admin-body .progress-card{min-width:0;padding:16px;border:1px solid #e8edf1;border-radius:9px;background:#fff}
 body.admin-body .progress-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 body.admin-body .progress-card-heading h4{margin:0 0 4px;color:var(--navy);font-size:.82rem}
@@ -27,5 +45,60 @@ body.admin-body .progress-state-empty{background:#f3f5f6;color:#778592}
 body.admin-body .progress-unavailable,body.admin-body .progress-empty-state{margin:14px 0 0;color:#87939f;font-size:.72rem}
 body.admin-body .progress-empty-state{grid-column:1/-1;padding:15px;border:1px dashed var(--line);border-radius:8px;text-align:center}
 body.admin-body .progress-disclaimer{margin:20px 23px 0;padding:12px;border-radius:7px;background:#f8f7f2;color:#817c6e;font-size:.67rem;line-height:1.7}
+body.admin-body .progress-results-toolbar{display:flex;align-items:center;gap:10px;margin:0 0 10px;color:#526576;font-size:.7rem}
+body.admin-body .progress-results-toolbar label{font-weight:700}
+body.admin-body .progress-results-toolbar select{min-height:36px;padding:0 30px 0 10px;border:1px solid #dce3e8;border-radius:7px;background:#fff;color:var(--ink);font:inherit}
+body.admin-body .progress-results-toolbar>span{margin-left:auto;color:#84919d}
+body.admin-body .progress-results-table-wrap{overflow-x:auto;border:1px solid #e8edf1;border-radius:8px}
+body.admin-body .progress-results-table{width:100%;min-width:720px;border-collapse:collapse;background:#fff;font-size:.69rem}
+body.admin-body .progress-results-table th,body.admin-body .progress-results-table td{padding:11px 13px;border-bottom:1px solid #edf0f3;text-align:left;vertical-align:top}
+body.admin-body .progress-results-table thead th{background:#f8fafb;color:#84919d;font-size:.6rem;letter-spacing:.06em;white-space:nowrap}
+body.admin-body .progress-results-table tbody tr:last-child td{border-bottom:0}
+body.admin-body .progress-results-table td:first-child strong{color:var(--navy)}
+body.admin-body .progress-results-group th{padding:9px 13px;background:#f1f6f3;color:#286b50;font-size:.67rem;text-align:left}
+body.admin-body .progress-results-average{color:#286b50;font:800 .78rem Manrope,sans-serif}
+body.admin-body .progress-subject-details summary{color:#426d8d;font-weight:700;cursor:pointer;white-space:nowrap}
+body.admin-body .progress-subject-details ul{display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:6px 14px;margin:10px 0;padding:0;list-style:none}
+body.admin-body .progress-subject-details li{display:flex;justify-content:space-between;gap:10px;color:#667787}
+body.admin-body .progress-subject-details li strong{color:var(--navy);white-space:nowrap}
+body.admin-body .progress-subject-details p{margin:10px 0 0;color:#7c8995;line-height:1.6}
+body.admin-body .progress-results-unavailable,body.admin-body .progress-results-empty{color:#87939f}
+body.admin-body .progress-results-empty{margin:0;padding:18px;border:1px dashed var(--line);border-radius:8px;font-size:.72rem;text-align:center}
 @media(max-width:1000px){body.admin-body .progress-card-grid{grid-template-columns:1fr}}
-@media(max-width:650px){body.admin-body .progress-summary-grid{grid-template-columns:1fr;padding:0 16px 17px}body.admin-body .progress-subsection{padding:17px 16px 0}body.admin-body .progress-card-heading{flex-wrap:wrap}body.admin-body .progress-disclaimer{margin:17px 16px 0}body.admin-body .progress-tracking-panel>.panel-heading{align-items:flex-start;flex-direction:column;padding:19px 16px 16px}body.admin-body .progress-meta{flex-direction:column;gap:3px}}
+@media(max-width:650px){body.admin-body .progress-summary-grid{grid-template-columns:1fr;padding:0 16px 17px}body.admin-body .progress-subsection{padding:17px 16px 0}body.admin-body .progress-card-heading{flex-wrap:wrap}body.admin-body .progress-disclaimer{margin:17px 16px 0}body.admin-body .progress-tracking-panel>.panel-heading{align-items:flex-start;flex-direction:column;padding:19px 16px 16px}body.admin-body .progress-meta{flex-direction:column;gap:3px}body.admin-body .progress-chart-panel{padding:12px}body.admin-body .progress-chart-heading{flex-direction:column;gap:3px}body.admin-body .progress-chart-axis,body.admin-body .progress-chart-row{grid-template-columns:minmax(0,1fr) 40px;gap:5px 10px}body.admin-body .progress-chart-axis>span:first-child{display:none}body.admin-body .progress-chart-axis-track{grid-column:1}body.admin-body .progress-chart-axis>span:last-child{grid-column:2}body.admin-body .progress-chart-label{grid-column:1/-1}body.admin-body .progress-chart-track{grid-column:1}body.admin-body .progress-chart-value{grid-column:2;grid-row:2}}
+body.admin-body .recruitment-overview{display:grid;grid-template-columns:minmax(0,2.05fr) minmax(300px,.95fr);gap:16px;margin:0 0 24px}
+body.admin-body .recruitment-summary{min-width:0;padding:16px;border:1px solid #e9ebef;border-radius:12px;background:#fff}
+body.admin-body .recruitment-summary h2{display:flex;align-items:center;gap:8px;margin:0 0 15px;color:#20202a;font:700 .95rem Manrope,sans-serif}
+body.admin-body .recruitment-summary h2 span{color:#7b8090;font-size:1rem}
+body.admin-body .recruitment-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+body.admin-body .recruitment-decisions .recruitment-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.admin-body .recruitment-metric{display:block;width:100%;min-width:0;padding:0 13px;border:0;border-left:1px solid #edf0f3;background:transparent;text-align:left;cursor:pointer;transition:background .15s,transform .15s}
+body.admin-body .recruitment-metric:first-child{padding-left:0;border-left:0}
+body.admin-body .recruitment-metric:hover,body.admin-body .recruitment-metric.is-selected{border-radius:7px;background:#f6f8fa}
+body.admin-body .recruitment-metric:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+body.admin-body .metric-label{display:flex;align-items:center;gap:6px;color:#22232b;font-size:.73rem;font-weight:600;white-space:nowrap}
+body.admin-body .application-label{color:#dd9417}body.admin-body .shortlist-label{color:#a43bc2}body.admin-body .interview-label{color:#2995d4}body.admin-body .offer-label{color:#6842c7}body.admin-body .hired-label{color:#25934f}body.admin-body .rejected-label{color:#d34444}
+body.admin-body .metric-label span{color:#22232b}
+body.admin-body .recruitment-metric>strong{display:block;margin:7px 0 3px;color:#211f2a;font:800 1.3rem Manrope,sans-serif}
+body.admin-body .recruitment-metric>small{display:block;color:#89909b;font-size:.67rem;white-space:nowrap}
+body.admin-body .recruitment-metric>small b{color:#282832;font-weight:600}
+body.admin-body .application-results-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 23px}
+body.admin-body .application-results-toolbar p{margin:0;color:#7c8995;font-size:.72rem;font-weight:600}
+body.admin-body .application-results-toolbar button[hidden]{display:none}
+@media(max-width:900px){body.admin-body .recruitment-overview{grid-template-columns:1fr}}
+@media(max-width:600px){body.admin-body .recruitment-summary{padding:14px}body.admin-body .recruitment-metrics,body.admin-body .recruitment-decisions .recruitment-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 0}body.admin-body .recruitment-metric:nth-child(3){padding-left:0;border-left:0}body.admin-body .recruitment-metric>small{white-space:normal}}
+@media(max-width:650px){body.admin-body .application-results-toolbar{padding:0 16px}}
+body.admin-body .progress-chart-legend{display:flex;align-items:center;gap:7px;margin:0 0 9px;color:#526576;font-size:.68rem;font-weight:600}
+body.admin-body .chart-legend-dot{width:9px;height:9px;border-radius:50%;background:#e8bd3f}
+body.admin-body #teacher-progress-chart .chart-legend-dot{background:#278575}
+body.admin-body .progress-line-chart-wrap{width:100%;overflow:hidden}
+body.admin-body .progress-line-chart{display:block;width:100%;height:auto;min-height:190px;overflow:visible}
+body.admin-body .chart-gridline{stroke:#e5e9ec;stroke-width:1}
+body.admin-body .chart-baseline{stroke:#cfd6da;stroke-width:1}
+body.admin-body .chart-axis-label{fill:#78848d;font:11px 'DM Sans',sans-serif}
+body.admin-body .chart-axis-title{fill:#78848d;font:11px 'DM Sans',sans-serif}
+body.admin-body .chart-series-line{fill:none;stroke:#e8bd3f;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+body.admin-body #teacher-progress-chart .chart-series-line{stroke:#278575}
+body.admin-body .chart-point{fill:#fff;stroke:#e8bd3f;stroke-width:3;cursor:help}
+body.admin-body #teacher-progress-chart .chart-point{stroke:#278575}
+@media(max-width:650px){body.admin-body .progress-line-chart{min-height:150px}body.admin-body .chart-axis-label,body.admin-body .chart-axis-title{font-size:13px}}
