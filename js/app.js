@@ -22,32 +22,42 @@ document.addEventListener("DOMContentLoaded", () => {
   const enquiryForm = document.getElementById("admission-enquiry-form");
   const feedback = document.getElementById("form-feedback");
   if (enquiryForm && feedback) {
-    enquiryForm.addEventListener("submit", event => {
+    enquiryForm.addEventListener("submit", async event => {
       event.preventDefault();
       if (!enquiryForm.reportValidity()) return;
       const formData = new FormData(enquiryForm);
-      const enquiry = {
-        id: `ENQ-${Date.now()}`,
-        guardianName: String(formData.get("guardianName") || "").trim(),
-        email: String(formData.get("email") || "").trim(),
-        phone: String(formData.get("phone") || "").trim(),
-        learnerName: String(formData.get("learnerName") || "").trim(),
-        level: String(formData.get("level") || ""),
-        message: String(formData.get("message") || "").trim(),
-        submittedAt: new Date().toISOString()
-      };
+      const submit = enquiryForm.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      feedback.classList.add("visible");
+      feedback.textContent = "Sending your enquiry…";
       try {
-        const key = "adonai_demo_enquiries";
-        const records = JSON.parse(localStorage.getItem(key) || "[]");
-        if (!Array.isArray(records)) throw new Error("Invalid saved data");
-        records.push(enquiry);
-        localStorage.setItem(key, JSON.stringify(records));
-        feedback.textContent = `Demo enquiry saved in this browser. Reference: ${enquiry.id}. It has not been sent to the school.`;
-        feedback.classList.add("visible");
+        const response = await fetch("api/admissions.php", {
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({
+            guardian_name:String(formData.get("guardianName") || "").trim(),
+            guardian_email:String(formData.get("email") || "").trim(),
+            guardian_phone:String(formData.get("phone") || "").trim(),
+            learner_name:String(formData.get("learnerName") || "").trim(),
+            learner_email:String(formData.get("learnerEmail") || "").trim(),
+            level:String(formData.get("level") || ""),
+            message:String(formData.get("message") || "").trim(),
+            consent:formData.get("consent") === "true",
+            guardian_email_consent:formData.get("guardianEmailConsent") === "on",
+            learner_email_consent:formData.get("learnerEmailConsent") === "on"
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Your enquiry could not be saved.");
+        feedback.textContent = `${result.message} Reference: ${result.reference}.`;
         enquiryForm.reset();
-      } catch {
-        feedback.textContent = "The browser could not save this demo enquiry. Check browser storage settings and try again.";
-        feedback.classList.add("visible");
+      } catch (error) {
+        console.error("Could not submit admissions enquiry.", error);
+        feedback.textContent = error instanceof TypeError
+          ? "The admissions service is unavailable. Please try again later or contact the school office."
+          : error.message;
+      } finally {
+        submit.disabled = false;
       }
     });
   }
@@ -241,6 +251,278 @@ document.addEventListener("DOMContentLoaded", () => {
         feedback.textContent = "The review status could not be saved. Check browser storage settings and try again.";
       }
     });
+  });
+})();
+
+/* ===== Demo public announcements ===== */
+(() => {
+  "use strict";
+  const STORAGE_KEY = "adonai_demo_announcements_v1";
+  const CATEGORIES = ["School update", "Admissions", "Events", "Important notice"];
+  const $ = id => document.getElementById(id);
+  const publicDefaults = new WeakMap();
+
+  function isValidAnnouncement(item) {
+    return item && typeof item === "object" &&
+      ["id", "title", "category", "body", "createdAt", "updatedAt"].every(key => typeof item[key] === "string") &&
+      CATEGORIES.includes(item.category) &&
+      Number.isFinite(Date.parse(item.createdAt)) &&
+      Number.isFinite(Date.parse(item.updatedAt));
+  }
+
+  function readAnnouncements() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === null) return [];
+    const announcements = JSON.parse(saved);
+    if (!Array.isArray(announcements) || !announcements.every(isValidAnnouncement)) {
+      throw new Error("Saved announcements have an invalid format.");
+    }
+    return announcements;
+  }
+
+  function formatDate(value) {
+    return new Date(value).toLocaleDateString(undefined, {year:"numeric", month:"short", day:"numeric"});
+  }
+
+  function createPublicCard(announcement, index) {
+    const card = document.createElement("article");
+    card.className = `notice-card${index % 2 ? " notice-card-muted" : ""}`;
+    const top = document.createElement("div");
+    top.className = "notice-card-top";
+    const tag = document.createElement("span");
+    tag.className = `notice-tag${index % 2 ? " notice-tag-dark" : ""}`;
+    tag.textContent = announcement.category.toUpperCase();
+    const date = document.createElement("span");
+    date.className = "notice-date";
+    date.textContent = `Updated ${formatDate(announcement.updatedAt)}`;
+    top.append(tag, date);
+    const title = document.createElement("h3");
+    title.textContent = announcement.title;
+    const body = document.createElement("p");
+    body.textContent = announcement.body;
+    card.append(top, title, body);
+    return card;
+  }
+
+  function renderPublicAnnouncements(container) {
+    try {
+      const announcements = readAnnouncements().sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
+      if (!publicDefaults.has(container)) {
+        publicDefaults.set(container, Array.from(container.children, child => child.cloneNode(true)));
+      }
+      if (!announcements.length) {
+        container.replaceChildren(...publicDefaults.get(container).map(child => child.cloneNode(true)));
+        return;
+      }
+      container.replaceChildren(...announcements.map(createPublicCard));
+    } catch (error) {
+      console.error("Could not load public announcements.", error);
+      const message = document.createElement("p");
+      message.className = "announcement-empty";
+      message.textContent = "Announcements could not be loaded from this browser.";
+      container.replaceChildren(message);
+    }
+  }
+
+  function setFeedback(message, isError = false) {
+    const feedback = $("announcement-feedback");
+    if (!feedback) return;
+    feedback.textContent = message;
+    feedback.classList.toggle("announcement-feedback-error", isError);
+  }
+
+  function renderAdminAnnouncements() {
+    const list = $("announcement-list");
+    const count = $("announcement-count");
+    if (!list || !count) return;
+    let announcements;
+    try {
+      announcements = readAnnouncements().sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
+    } catch (error) {
+      console.error("Could not load administrator announcements.", error);
+      count.textContent = "Unavailable";
+      const message = document.createElement("p");
+      message.className = "announcement-empty";
+      message.textContent = "Saved announcements could not be loaded. Check browser storage or contact the site administrator.";
+      list.replaceChildren(message);
+      setFeedback("Announcements could not be loaded from this browser.", true);
+      return;
+    }
+
+    count.textContent = `${announcements.length} announcement${announcements.length === 1 ? "" : "s"}`;
+    if (!announcements.length) {
+      const message = document.createElement("p");
+      message.className = "announcement-empty";
+      message.textContent = "No announcements have been published yet.";
+      list.replaceChildren(message);
+      return;
+    }
+
+    const entries = announcements.map(announcement => {
+      const item = document.createElement("article");
+      item.className = "announcement-item";
+      const content = document.createElement("div");
+      content.className = "announcement-item-content";
+      const meta = document.createElement("div");
+      meta.className = "announcement-item-meta";
+      const category = document.createElement("strong");
+      category.textContent = announcement.category;
+      const date = document.createElement("span");
+      date.textContent = `Updated ${formatDate(announcement.updatedAt)}`;
+      meta.append(category, date);
+      const title = document.createElement("h4");
+      title.textContent = announcement.title;
+      const body = document.createElement("p");
+      body.textContent = announcement.body;
+      content.append(meta, title, body);
+
+      const actions = document.createElement("div");
+      actions.className = "announcement-item-actions";
+      const edit = document.createElement("button");
+      edit.className = "button button-outline";
+      edit.type = "button";
+      edit.dataset.announcementAction = "edit";
+      edit.dataset.id = announcement.id;
+      edit.setAttribute("aria-label", `Edit ${announcement.title}`);
+      edit.textContent = "Edit";
+      const remove = document.createElement("button");
+      remove.className = "button button-outline";
+      remove.type = "button";
+      remove.dataset.announcementAction = "delete";
+      remove.dataset.id = announcement.id;
+      remove.setAttribute("aria-label", `Delete ${announcement.title}`);
+      remove.textContent = "Delete";
+      actions.append(edit, remove);
+      item.append(content, actions);
+      return item;
+    });
+    list.replaceChildren(...entries);
+  }
+
+  function resetAnnouncementForm() {
+    const form = $("announcement-form");
+    if (!form) return;
+    form.reset();
+    $("announcement-id").value = "";
+    $("save-announcement").innerHTML = "Publish announcement <span>→</span>";
+    $("cancel-announcement-edit").hidden = true;
+  }
+
+  function saveAnnouncement(event) {
+    event.preventDefault();
+    const form = $("announcement-form");
+    if (!form.reportValidity()) return;
+
+    let announcements;
+    try {
+      announcements = readAnnouncements();
+    } catch (error) {
+      console.error("Could not save announcement.", error);
+      setFeedback("Saved announcements could not be read, so this change was not saved.", true);
+      return;
+    }
+
+    const id = $("announcement-id").value;
+    const now = new Date().toISOString();
+    const announcement = {
+      id: id || (window.crypto && typeof window.crypto.randomUUID === "function" ? window.crypto.randomUUID() : `announcement-${Date.now()}-${Math.random().toString(36).slice(2)}`),
+      title: $("announcement-title").value.trim(),
+      category: $("announcement-category").value,
+      body: $("announcement-body").value.trim(),
+      createdAt: now,
+      updatedAt: now
+    };
+
+    if (id) {
+      const existing = announcements.find(item => item.id === id);
+      if (!existing) {
+        setFeedback("This announcement no longer exists. Reload the list and try again.", true);
+        renderAdminAnnouncements();
+        return;
+      }
+      announcement.createdAt = existing.createdAt;
+      announcements = announcements.map(item => item.id === id ? announcement : item);
+    } else {
+      announcements.push(announcement);
+    }
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(announcements));
+    } catch (error) {
+      console.error("Could not save announcement to browser storage.", error);
+      setFeedback("The browser could not save this announcement. Check storage settings and try again.", true);
+      return;
+    }
+
+    resetAnnouncementForm();
+    renderAdminAnnouncements();
+    setFeedback(id ? "Announcement updated and published in this browser." : "Announcement published in this browser.");
+  }
+
+  function handleAdminAnnouncementAction(event) {
+    const button = event.target.closest("[data-announcement-action]");
+    if (!button) return;
+    let announcements;
+    try {
+      announcements = readAnnouncements();
+    } catch (error) {
+      console.error("Could not update administrator announcements.", error);
+      setFeedback("Saved announcements could not be loaded from this browser.", true);
+      return;
+    }
+    const announcement = announcements.find(item => item.id === button.dataset.id);
+    if (!announcement) {
+      setFeedback("This announcement could not be found. Refresh the list and try again.", true);
+      renderAdminAnnouncements();
+      return;
+    }
+
+    if (button.dataset.announcementAction === "edit") {
+      $("announcement-id").value = announcement.id;
+      $("announcement-title").value = announcement.title;
+      $("announcement-category").value = announcement.category;
+      $("announcement-body").value = announcement.body;
+      $("save-announcement").innerHTML = "Save changes <span>→</span>";
+      $("cancel-announcement-edit").hidden = false;
+      $("announcement-title").focus();
+      setFeedback(`Editing “${announcement.title}”.`);
+      return;
+    }
+
+    if (button.dataset.announcementAction === "delete" && window.confirm(`Delete “${announcement.title}”?`)) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(announcements.filter(item => item.id !== announcement.id)));
+        if ($("announcement-id").value === announcement.id) resetAnnouncementForm();
+        renderAdminAnnouncements();
+        setFeedback("Announcement deleted from this browser.");
+      } catch (error) {
+        console.error("Could not delete announcement from browser storage.", error);
+        setFeedback("The browser could not delete this announcement. Check storage settings and try again.", true);
+      }
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const publicAnnouncements = $("public-announcements");
+    if (publicAnnouncements) renderPublicAnnouncements(publicAnnouncements);
+
+    const form = $("announcement-form");
+    const list = $("announcement-list");
+    if (!form || !list) return;
+    renderAdminAnnouncements();
+    form.addEventListener("submit", saveAnnouncement);
+    list.addEventListener("click", handleAdminAnnouncementAction);
+    $("cancel-announcement-edit").addEventListener("click", () => {
+      resetAnnouncementForm();
+      setFeedback("Edit cancelled.");
+    });
+  });
+
+  window.addEventListener("storage", event => {
+    if (event.key !== STORAGE_KEY) return;
+    const publicAnnouncements = $("public-announcements");
+    if (publicAnnouncements) renderPublicAnnouncements(publicAnnouncements);
+    if ($("announcement-list")) renderAdminAnnouncements();
   });
 })();
 
@@ -555,9 +837,10 @@ const DEMO_TEACHER_ASSIGNMENTS = [
       const row = document.createElement("tr");
       const avatarClass = avatarClasses[index % avatarClasses.length];
       const statusClass = student.status === "Active" ? "status-active" : "status-inactive";
+      const emailSummary = `<div class="student-email">Student: ${escapeHtml(student.studentEmail || "—")}</div><div class="student-email">Parent: ${escapeHtml(student.email || "—")}</div>`;
       row.innerHTML = `
         <td><input type="checkbox" class="row-select" data-id="${escapeHtml(student.id)}" aria-label="Select ${escapeHtml(student.firstName)} ${escapeHtml(student.lastName)}" ${selectedIds.has(student.id) ? "checked" : ""}></td>
-        <td><div class="student-cell"><div class="student-avatar ${avatarClass}">${escapeHtml(initials(student))}</div><div><div class="student-name">${escapeHtml(student.firstName)} ${escapeHtml(student.lastName)}</div><div class="student-email">${escapeHtml(student.email || "No email supplied")}</div></div></div></td>
+        <td><div class="student-cell"><div class="student-avatar ${avatarClass}">${escapeHtml(initials(student))}</div><div><div class="student-name">${escapeHtml(student.firstName)} ${escapeHtml(student.lastName)}</div>${emailSummary}</div></div></td>
         <td><span class="id-cell">${escapeHtml(student.id)}</span></td>
         <td><div class="level-cell"><strong>${escapeHtml(student.level)}</strong><small>${escapeHtml(student.className)}</small></div></td>
         <td><div class="level-cell"><strong>${escapeHtml(student.guardian)}</strong><small>${escapeHtml(student.phone)}</small></div></td>
@@ -613,12 +896,20 @@ const DEMO_TEACHER_ASSIGNMENTS = [
       refreshClassOptions(level, classSelect, false, student.className);
       byId("student-guardian").value = student.guardian;
       byId("student-phone").value = student.phone;
-      byId("student-email").value = student.email || "";
+      byId("student-email").value = student.studentEmail || "";
+      byId("student-guardian-email").value = student.email || "";
+      byId("student-contact-phone").value = student.studentPhone || "";
+      byId("student-home-address").value = student.homeAddress || "";
+      byId("student-email-consent").checked = student.studentEmailConsent === true;
+      byId("parent-email-consent").checked = student.parentEmailConsent === true;
       byId("student-status").value = student.status;
     } else {
       refreshClassOptions(level, classSelect);
       byId("student-status").value = "Active";
     }
+    byId("portal-invite-controls").hidden = !student;
+    byId("portal-invite-result").hidden = true;
+    byId("portal-invite-result").textContent = "";
     byId("student-modal").hidden = false;
     document.body.style.overflow = "hidden";
     window.setTimeout(() => byId("student-first-name").focus(), 40);
@@ -654,7 +945,12 @@ const DEMO_TEACHER_ASSIGNMENTS = [
       className: byId("student-class").value,
       guardian: byId("student-guardian").value.trim(),
       phone: byId("student-phone").value.trim(),
-      email: byId("student-email").value.trim(),
+      studentEmail: byId("student-email").value.trim(),
+      studentEmailConsent: byId("student-email-consent").checked,
+      email: byId("student-guardian-email").value.trim(),
+      studentPhone: byId("student-contact-phone").value.trim(),
+      homeAddress: byId("student-home-address").value.trim(),
+      parentEmailConsent: byId("parent-email-consent").checked,
       status: byId("student-status").value,
       createdAt: oldStudent ? oldStudent.createdAt : new Date().toISOString(),
       updatedAt: new Date().toISOString()
@@ -670,7 +966,8 @@ const DEMO_TEACHER_ASSIGNMENTS = [
     } else {
       students.push(student);
     }
-    saveStudents();
+    if (!saveStudents()) return;
+    window.dispatchEvent(new CustomEvent("adonai:student-record-updated", {detail:{student}}));
     selectedIds.delete(student.id);
     closeModal();
     refreshFilters();
@@ -685,7 +982,8 @@ const DEMO_TEACHER_ASSIGNMENTS = [
     if (!window.confirm(`Delete ${label}? This cannot be undone in this browser.`)) return;
     students = students.filter(student => !ids.includes(student.id));
     ids.forEach(id => selectedIds.delete(id));
-    saveStudents();
+    if (!saveStudents()) return;
+    window.dispatchEvent(new CustomEvent("adonai:student-records-deleted", {detail:{ids}}));
     renderTable();
     showToast(`${matches.length} student record${matches.length === 1 ? "" : "s"} deleted.`);
   }
@@ -703,7 +1001,7 @@ const DEMO_TEACHER_ASSIGNMENTS = [
     const columns = [
       ["Student ID","id"],["First name","firstName"],["Last name","lastName"],["Date of birth","dob"],
       ["Gender","gender"],["School level","level"],["Class","className"],["Parent / guardian","guardian"],
-      ["Guardian phone","phone"],["Guardian email","email"],["Status","status"]
+      ["Guardian phone","phone"],["Student email","studentEmail"],["Guardian email","email"],["Status","status"]
     ];
     const csv = [columns.map(col => csvCell(col[0])).join(","), ...records.map(student => columns.map(col => csvCell(student[col[1]])).join(","))].join("\r\n");
     const blob = new Blob(["\uFEFF", csv], {type:"text/csv;charset=utf-8;"});

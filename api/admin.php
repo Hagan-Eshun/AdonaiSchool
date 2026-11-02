@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/common.php';
+requireMethod('POST');
+
+$data = requestData();
+$action = $data['action'] ?? '';
+$email = strtolower(trim((string) ($data['email'] ?? '')));
+$password = (string) ($data['password'] ?? '');
+
+if ($action === 'logout') {
+    requireAdmin(true);
+    $_SESSION = [];
+    session_regenerate_id(true);
+    jsonResponse(['ok' => true]);
+}
+
+if (!in_array($action, ['setup', 'login'], true)) {
+    jsonResponse(['error' => 'Unsupported administrator action.'], 400);
+}
+if (!hash_equals(csrfToken(), (string) ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''))) {
+    jsonResponse(['error' => 'The security token expired. Refresh and try again.'], 403);
+}
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254 || strlen($password) < 12 || strlen($password) > 200) {
+    jsonResponse(['error' => 'Enter a valid email address and a password of 12 to 200 characters.'], 422);
+}
+
+$pdo = database();
+if ($action === 'setup') {
+    global $config;
+    $setupToken = (string) ($config['setup_token'] ?? '');
+    if (strlen($setupToken) < 32 || str_starts_with($setupToken, 'REPLACE_') ||
+        !hash_equals($setupToken, (string) ($data['setup_token'] ?? ''))) {
+        jsonResponse(['error' => 'The one-time setup token is invalid.'], 403);
+    }
+    if ((int) $pdo->query('SELECT COUNT(*) FROM mailing_admins')->fetchColumn() !== 0) {
+        jsonResponse(['error' => 'An administrator already exists. Use the sign-in form.'], 409);
+    }
+    $statement = $pdo->prepare('INSERT INTO mailing_admins (email, password_hash) VALUES (?, ?)');
+    $statement->execute([$email, password_hash($password, PASSWORD_DEFAULT)]);
+} else {
+    $statement = $pdo->prepare('SELECT id, password_hash FROM mailing_admins WHERE email = ? LIMIT 1');
+    $statement->execute([$email]);
+    $admin = $statement->fetch();
+    if (!$admin || !password_verify($password, $admin['password_hash'])) {
+        usleep(300000);
+        jsonResponse(['error' => 'Email or password is incorrect.'], 401);
+    }
+    $_SESSION['mail_admin_id'] = (int) $admin['id'];
+}
+
+if ($action === 'setup') {
+    $_SESSION['mail_admin_id'] = (int) $pdo->lastInsertId();
+}
+session_regenerate_id(true);
+unset($_SESSION['mail_csrf']);
+jsonResponse(['ok' => true, 'csrf' => csrfToken()]);

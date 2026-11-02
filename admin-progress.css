@@ -102,3 +102,82 @@ body.admin-body #teacher-progress-chart .chart-series-line{stroke:#278575}
 body.admin-body .chart-point{fill:#fff;stroke:#e8bd3f;stroke-width:3;cursor:help}
 body.admin-body #teacher-progress-chart .chart-point{stroke:#278575}
 @media(max-width:650px){body.admin-body .progress-line-chart{min-height:150px}body.admin-body .chart-axis-label,body.admin-body .chart-axis-title{font-size:13px}}
+body.admin-body .announcements-panel{margin-top:22px;overflow:hidden}
+body.admin-body .announcement-manager{padding:0 23px 22px}
+body.admin-body .announcement-form{padding:18px;border:1px solid #e8edf1;border-radius:9px;background:#fbfcfd}
+body.admin-body .announcement-form-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(180px,1fr);gap:14px}
+body.admin-body .announcement-field{display:grid;gap:6px}
+body.admin-body .announcement-field-wide{grid-column:1/-1}
+body.admin-body .announcement-field label{color:#526576;font-size:.7rem;font-weight:700}
+body.admin-body .announcement-field input,body.admin-body .announcement-field select,body.admin-body .announcement-field textarea{width:100%;min-height:40px;padding:9px 11px;border:1px solid #dfe6ec;border-radius:7px;outline:none;background:white;color:var(--ink);font-size:.74rem}
+body.admin-body .announcement-field textarea{min-height:105px;resize:vertical;line-height:1.6}
+body.admin-body .announcement-field input:focus,body.admin-body .announcement-field select:focus,body.admin-body .announcement-field textarea:focus{border-color:#7ca4c0;box-shadow:0 0 0 3px #eaf3fa}
+body.admin-body .announcement-form-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+body.admin-body .announcement-feedback{min-height:1.2em;margin:10px 0 0;color:#526576;font-size:.7rem}
+body.admin-body .announcement-feedback-error{color:#a34840}
+body.admin-body .announcement-storage-note{margin-top:13px;padding:11px 13px;border-radius:7px;background:#f8f7f2;color:#817c6e;font-size:.68rem;line-height:1.6}
+body.admin-body .announcement-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:21px 0 10px}
+body.admin-body .announcement-list-heading h3{margin:0;color:var(--navy);font-size:.95rem}
+body.admin-body .announcement-list-heading span{color:#84919d;font-size:.68rem}
+body.admin-body .announcement-list{display:grid;gap:9px}
+body.admin-body .announcement-item{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:14px;border:1px solid #e8edf1;border-radius:8px}
+body.admin-body .announcement-item-content{min-width:0}
+body.admin-body .announcement-item-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:5px;color:#84919d;font-size:.64rem}
+body.admin-body .announcement-item-meta strong{color:#426d8d}
+body.admin-body .announcement-item h4{margin:0 0 5px;color:var(--navy);font-size:.82rem}
+body.admin-body .announcement-item p{margin:0;color:#667787;font-size:.7rem;line-height:1.65;overflow-wrap:anywhere;white-space:pre-line}
+body.admin-body .announcement-item-actions{display:flex;flex-shrink:0;gap:7px}
+body.admin-body .announcement-item-actions button{min-height:32px;padding:0 10px;font-size:.66rem}
+body.admin-body .announcement-empty{margin:0;padding:16px;border:1px dashed #dfe6ec;border-radius:8px;color:#84919d;font-size:.72rem;text-align:center}
+@media(max-width:650px){body.admin-body .announcement-manager{padding:0 16px 17px}body.admin-body .announcement-form{padding:13px}body.admin-body .announcement-form-grid{grid-template-columns:1fr}body.admin-body .announcement-field-wide{grid-column:auto}body.admin-body .announcement-item{flex-direction:column}body.admin-body .announcements-panel>.panel-heading{padding:19px 16px 16px}}
+body.admin-body .mailing-panel{margin-top:22px;overflow:hidden}
+body.admin-body .mailing-manager{padding:0 23px 22px}
+body.admin-body .mailing-status{margin:0 0 15px;padding:10px 12px;border-radius:7px;background:#eef5fa;color:#426d8d;font-size:.71rem}
+body.admin-body .mailing-error{color:#a34840!important}
+body.admin-body .mailing-access-form{max-width:460px;padding:18px;border:1px solid #e8edf1;border-radius:9px;background:#fbfcfd}
+body.admin-body .mailing-access-form h3,body.admin-body .mailing-subheading h3{margin:0 0 6px;color:var(--navy);font-size:.95rem}
+body.admin-body .mailing-access-form p,body.admin-body .mailing-subheading p{margin:0 0 13px;color:#7c8995;font-size:.69rem;line-height:1.6}
+body.admin-body .mailing-access-form label,body.admin-body .mailing-subpanel form>label{display:block;margin:11px 0 5px;color:#526576;font-size:.69rem;font-weight:700}
+body.admin-body .mailing-access-form input,body.admin-body .mailing-subpanel input:not([type=checkbox]),body.admin-body .mailing-subpanel select,body.admin-body .mailing-subpanel textarea{width:100%;min-height:39px;padding:9px 10px;border:1px solid #dfe6ec;border-radius:7px;outline:none;background:white;color:var(--ink);font-size:.72rem}
+body.admin-body .mailing-access-form input:focus,body.admin-body .mailing-subpanel input:focus,body.admin-body .mailing-subpanel select:focus,body.admin-body .mailing-subpanel textarea:focus{border-color:#7ca4c0;box-shadow:0 0 0 3px #eaf3fa}
+body.admin-body .mailing-access-form .button{margin-top:14px}
+body.admin-body .mailing-workspace-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+body.admin-body .mailing-workspace-top p{margin:0;color:#526576;font-size:.7rem}
+body.admin-body .mailing-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px}
+body.admin-body .mailing-subpanel{min-width:0;padding:17px;border:1px solid #e8edf1;border-radius:9px;background:#fff}
+body.admin-body .mailing-subheading{margin-bottom:13px}
+body.admin-body .mailing-subheading p{margin:0}
+body.admin-body .mailing-subpanel textarea{min-height:170px;resize:vertical;line-height:1.6}
+body.admin-body .mailing-consent{display:flex;align-items:flex-start;gap:8px;margin:12px 0;color:#667787;font-size:.66rem;line-height:1.5}
+body.admin-body .mailing-consent input,body.admin-body .mailing-audiences input{margin-top:3px;accent-color:var(--navy)}
+body.admin-body .mailing-form-actions{display:flex;flex-wrap:wrap;gap:8px}
+body.admin-body .mailing-feedback{min-height:1.1em;margin:9px 0 0;color:#526576;font-size:.68rem}
+body.admin-body .mailing-recipient-counts{margin:12px 0;color:#667787;font-size:.65rem;line-height:1.7}
+body.admin-body .mailing-contact-list{display:grid;max-height:380px;gap:7px;overflow:auto}
+body.admin-body .mailing-contact{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px;border:1px solid #edf0f3;border-radius:7px}
+body.admin-body .mailing-contact>div:first-child{display:grid;min-width:0}
+body.admin-body .mailing-contact strong{overflow-wrap:anywhere;color:var(--navy);font-size:.68rem}
+body.admin-body .mailing-contact span{overflow-wrap:anywhere;color:#667787;font-size:.64rem}
+body.admin-body .mailing-contact small{color:#84919d;font-size:.6rem}
+body.admin-body .mailing-contact-actions{display:flex;flex-shrink:0;gap:5px}
+body.admin-body .mailing-small-action{padding:5px 7px;border:1px solid #dfe6ec;border-radius:5px;background:#fff;color:#526576;font-size:.6rem;cursor:pointer}
+body.admin-body .mailing-small-action:hover{background:#f4f7fa;color:var(--navy)}
+body.admin-body .mailing-empty{margin:0;padding:14px;border:1px dashed #dfe6ec;border-radius:7px;color:#84919d;font-size:.69rem;text-align:center}
+body.admin-body .mailing-audiences{display:grid;gap:8px;margin:14px 0;padding:12px;border:1px solid #e8edf1;border-radius:7px}
+body.admin-body .mailing-audiences legend{padding:0 5px;color:#526576;font-size:.69rem;font-weight:700}
+body.admin-body .mailing-audiences label{display:flex;align-items:center;gap:8px;color:#526576;font-size:.69rem}
+body.admin-body .mailing-audiences label span{margin-left:auto;color:#84919d;font-size:.65rem}
+body.admin-body .mailing-security-note{margin:14px 0 0;padding:11px 13px;border-radius:7px;background:#f8f7f2;color:#817c6e;font-size:.66rem;line-height:1.6}
+body.admin-body .student-email-consent{display:grid;gap:7px;margin:12px 0;padding:11px;border:1px solid #e8edf1;border-radius:7px;background:#fbfcfd}
+body.admin-body .student-email-consent label{display:flex;align-items:flex-start;gap:8px;color:#667787;font-size:.68rem;line-height:1.5}
+body.admin-body .student-email-consent input{margin-top:3px;accent-color:var(--navy)}
+body.admin-body .portal-invite-controls{margin-top:14px;padding:13px;border:1px solid #e8edf1;border-radius:8px;background:#fbfcfd}
+body.admin-body .portal-invite-controls>strong{color:var(--navy);font-size:.77rem}
+body.admin-body .portal-invite-controls>p{margin:5px 0 10px;color:#7c8995;font-size:.67rem;line-height:1.6}
+body.admin-body .portal-invite-controls>div{display:flex;flex-wrap:wrap;gap:8px}
+body.admin-body .portal-invite-controls button{min-height:34px;padding:0 10px;font-size:.66rem}
+body.admin-body #portal-invite-result{display:grid;gap:8px;margin-top:12px;padding:11px;border:1px solid #dfe6ec;border-radius:7px;background:white;color:#526576;font-size:.68rem;overflow-wrap:anywhere}
+body.admin-body #portal-invite-result code{padding:9px;border-radius:5px;background:#f4f7fa;color:var(--navy);font-size:.72rem;user-select:all;overflow-wrap:anywhere}
+body.admin-body .mailing-subpanel [hidden],body.admin-body .mailing-access-form[hidden],body.admin-body .mailing-workspace[hidden]{display:none}
+@media(max-width:850px){body.admin-body .mailing-columns{grid-template-columns:1fr}}
+@media(max-width:650px){body.admin-body .mailing-manager{padding:0 16px 17px}body.admin-body .mailing-panel>.panel-heading{padding:19px 16px 16px}body.admin-body .mailing-subpanel{padding:13px}body.admin-body .mailing-contact{align-items:flex-start;flex-direction:column}body.admin-body .mailing-workspace-top{align-items:flex-start}}

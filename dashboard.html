@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="admin-progress.css">
   <script src="js/app.js" defer></script>
+  <script src="js/mailing.js" defer></script>
   <link rel="icon" href="images/Mlogo.jpg" type="image/x-icon">
 
 </head>
@@ -28,6 +29,8 @@
         <a class="side-link" href="#progress-section"><span>▤</span> Progress tracking</a>
         <a class="side-link" href="#teacher-progress"><span>♧</span> Teacher progress</a>
         <a class="side-link" href="#teacher-applications"><span>✉</span> Teacher applications</a>
+        <a class="side-link" href="#announcements-section"><span>◉</span> Announcements</a>
+        <a class="side-link" href="#mailing-section"><span>✉</span> Email messages</a>
         <a class="side-link" href="#students-section" data-not-ready="Subjects"><span>▧</span> Subjects</a>
       </nav>
       <div class="sidebar-label sidebar-label-lower">SYSTEM</div>
@@ -142,6 +145,87 @@
           <p class="application-storage-note">Demo workspace · Applications and review statuses are stored in this browser only. This page has no administrator authentication.</p>
         </section>
 
+        <section class="panel announcements-panel" id="announcements-section">
+          <div class="panel-heading"><div><div class="eyebrow">PUBLIC WEBSITE</div><h2>Announcements</h2><p>Write and edit updates displayed in the News & notices section on the homepage.</p></div></div>
+          <div class="announcement-manager">
+            <form class="announcement-form" id="announcement-form">
+              <input type="hidden" id="announcement-id">
+              <div class="announcement-form-grid">
+                <div class="announcement-field"><label for="announcement-title">Announcement title *</label><input id="announcement-title" name="title" required maxlength="90" placeholder="e.g. School reopens on Monday"></div>
+                <div class="announcement-field"><label for="announcement-category">Category</label><select id="announcement-category" name="category"><option>School update</option><option>Admissions</option><option>Events</option><option>Important notice</option></select></div>
+                <div class="announcement-field announcement-field-wide"><label for="announcement-body">Message *</label><textarea id="announcement-body" name="body" required maxlength="600" rows="4" placeholder="Write the announcement visitors should see..."></textarea></div>
+              </div>
+              <div class="announcement-form-actions"><button class="button" type="submit" id="save-announcement">Publish announcement <span>→</span></button><button class="button button-outline" type="button" id="cancel-announcement-edit" hidden>Cancel edit</button></div>
+              <p class="announcement-feedback" id="announcement-feedback" role="status" aria-live="polite"></p>
+            </form>
+            <div class="announcement-storage-note">Prototype only: announcements are saved in this browser. Other visitors and devices will not see them until a shared database and secure admin access are connected.</div>
+            <div class="announcement-list-heading"><h3>Published announcements</h3><span id="announcement-count">0 announcements</span></div>
+            <div class="announcement-list" id="announcement-list" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section class="panel mailing-panel" id="mailing-section">
+          <div class="panel-heading"><div><div class="eyebrow">SCHOOL COMMUNICATIONS</div><h2>Email messages</h2><p>Send a private copy of a school message to selected registered groups.</p></div></div>
+          <div class="mailing-manager">
+            <p class="mailing-status" id="mailing-status" role="status" aria-live="polite">Checking the mailing service…</p>
+            <div class="mailing-access">
+              <form class="mailing-access-form" id="mailing-setup-form" hidden>
+                <h3>Set up the first administrator</h3>
+                <p>Use the one-time setup token configured on the server. Create a strong password of at least 12 characters.</p>
+                <label for="mailing-setup-token">One-time setup token</label><input id="mailing-setup-token" name="setupToken" type="password" autocomplete="off" required>
+                <label for="mailing-setup-email">Administrator email</label><input id="mailing-setup-email" name="email" type="email" autocomplete="email" required>
+                <label for="mailing-setup-password">Password</label><input id="mailing-setup-password" name="password" type="password" minlength="12" maxlength="200" autocomplete="new-password" required>
+                <button class="button" type="submit">Create administrator account</button>
+              </form>
+              <form class="mailing-access-form" id="mailing-login-form" hidden>
+                <h3>Administrator sign in</h3>
+                <label for="mailing-login-email">Email</label><input id="mailing-login-email" name="email" type="email" autocomplete="username" required>
+                <label for="mailing-login-password">Password</label><input id="mailing-login-password" name="password" type="password" autocomplete="current-password" required>
+                <button class="button" type="submit">Sign in to email messaging</button>
+              </form>
+            </div>
+            <div class="mailing-workspace" id="mailing-workspace" hidden>
+              <div class="mailing-workspace-top"><p>Signed in to the secure mailing workspace.</p><button class="button button-outline" id="mailing-logout" type="button">Sign out</button></div>
+              <div class="mailing-columns">
+                <section class="mailing-subpanel" aria-labelledby="mailing-contacts-heading">
+                  <div class="mailing-subheading"><div><h3 id="mailing-contacts-heading">Recipient directory</h3><p>Student and parent addresses sync from consented student records. Add teacher and non-teaching staff addresses here.</p></div></div>
+                  <form id="mailing-contact-form">
+                    <input type="hidden" id="mailing-contact-id">
+                    <label for="mailing-contact-name">Name</label><input id="mailing-contact-name" name="name" maxlength="120" required>
+                    <label for="mailing-contact-email">Email</label><input id="mailing-contact-email" name="email" type="email" maxlength="254" required>
+                    <label for="mailing-contact-category">Group</label>
+                    <select id="mailing-contact-category" name="category" required>
+                      <option value="student">Student</option><option value="parent">Parent / guardian</option>
+                      <option value="teacher">Teacher</option><option value="non_teaching">Non-teaching staff</option>
+                    </select>
+                    <label class="mailing-consent"><input id="mailing-contact-consent" type="checkbox" required><span>This person has agreed to receive school messages.</span></label>
+                    <div class="mailing-form-actions"><button class="button" id="mailing-contact-save" type="submit">Add recipient</button><button class="button button-outline" id="mailing-contact-cancel" type="button" hidden>Cancel edit</button></div>
+                    <p class="mailing-feedback" id="mailing-contact-feedback" role="status" aria-live="polite"></p>
+                  </form>
+                  <div class="mailing-recipient-counts" id="mailing-recipient-counts"></div>
+                  <div class="mailing-contact-list" id="mailing-contact-list" aria-live="polite"></div>
+                </section>
+                <section class="mailing-subpanel" aria-labelledby="mailing-compose-heading">
+                  <div class="mailing-subheading"><div><h3 id="mailing-compose-heading">Compose an email</h3><p>Each recipient receives a separate email; addresses are never exposed to other recipients.</p></div></div>
+                  <form id="mailing-compose-form">
+                    <label for="mailing-subject">Subject</label><input id="mailing-subject" name="subject" maxlength="180" required>
+                    <label for="mailing-message">Message</label><textarea id="mailing-message" name="message" rows="8" maxlength="10000" required></textarea>
+                    <fieldset class="mailing-audiences"><legend>Send to</legend>
+                      <label><input type="checkbox" name="audiences" value="student"> All students <span data-audience-count="student">0</span></label>
+                      <label><input type="checkbox" name="audiences" value="teacher"> All teachers <span data-audience-count="teacher">0</span></label>
+                      <label><input type="checkbox" name="audiences" value="non_teaching"> All non-teaching staff <span data-audience-count="non_teaching">0</span></label>
+                      <label><input type="checkbox" name="audiences" value="parent"> All parents / guardians <span data-audience-count="parent">0</span></label>
+                    </fieldset>
+                    <button class="button" id="mailing-send" type="submit" disabled>Send to selected groups <span>→</span></button>
+                    <p class="mailing-feedback" id="mailing-send-feedback" role="status" aria-live="polite"></p>
+                  </form>
+                </section>
+              </div>
+              <p class="mailing-security-note">Messages are delivered through Resend using server-side credentials. Add your verified sender and API key to the private server configuration. Never put API keys in this page.</p>
+            </div>
+          </div>
+        </section>
+
         <section class="bottom-grid" id="settings-section">
           <article class="panel quick-panel"><div class="panel-heading compact"><div><div class="eyebrow">QUICK ACTIONS</div><h2>Manage your school</h2></div></div><div class="quick-links"><button type="button" data-not-ready="Classes"><span class="quick-icon quick-blue">▤</span><span><strong>Manage classes</strong><small>Organise school classes</small></span><b>→</b></button><button type="button" data-not-ready="Teachers"><span class="quick-icon quick-gold">♧</span><span><strong>Manage teachers</strong><small>Staff records and assignments</small></span><b>→</b></button><a href="admissions.html"><span class="quick-icon quick-green">✉</span><span><strong>Admissions enquiries</strong><small>View the public enquiry form</small></span><b>→</b></a></div></article>
           <article class="panel system-panel"><div class="panel-heading compact"><div><div class="eyebrow">SYSTEM STATUS</div><h2>Prototype information</h2></div><span class="system-indicator">DEMO</span></div><div class="system-row"><span>Student storage</span><strong><span class="system-dot"></span> This browser</strong></div><div class="system-row"><span>Authentication</span><strong>Not connected</strong></div><div class="system-row"><span>Shared database</span><strong>Not connected</strong></div><p class="system-note">Use fictional data only until a secure backend and access controls are implemented.</p></article>
@@ -163,13 +247,26 @@
           <div class="form-field"><label for="student-gender">Gender</label><select id="student-gender" name="gender"><option value="">Select option</option><option>Female</option><option>Male</option><option>Prefer not to say</option></select></div>
           <div class="form-field"><label for="student-level">School level *</label><select id="student-level" name="level" required><option value="">Select level</option><option>Early Years</option><option>Primary School</option><option>Junior High School</option><option>Senior High School</option></select></div>
           <div class="form-field"><label for="student-class">Class *</label><select id="student-class" name="className" required><option value="">Select class</option></select></div>
-          <div class="form-field"><label for="student-guardian">Parent / guardian *</label><input id="student-guardian" name="guardian" required minlength="2" maxlength="100"></div>
-          <div class="form-field"><label for="student-phone">Guardian phone *</label><input id="student-phone" name="phone" type="tel" required minlength="7" maxlength="25" placeholder="Contact number"></div>
-          <div class="form-field"><label for="student-email">Guardian email</label><input id="student-email" name="email" type="email" maxlength="120" placeholder="name@example.com"></div>
+          <div class="form-field"><label for="student-guardian">Parent / guardian full name *</label><input id="student-guardian" name="guardian" required minlength="2" maxlength="120"></div>
+          <div class="form-field"><label for="student-phone">Parent / guardian phone *</label><input id="student-phone" name="phone" type="tel" required minlength="7" maxlength="25" placeholder="Contact number"></div>
+          <div class="form-field"><label for="student-email">Student email</label><input id="student-email" name="studentEmail" type="email" maxlength="254" placeholder="student@example.com"></div>
+          <div class="form-field"><label for="student-guardian-email">Parent / guardian email</label><input id="student-guardian-email" name="email" type="email" maxlength="254" placeholder="parent@example.com"></div>
+          <div class="form-field"><label for="student-contact-phone">Student phone</label><input id="student-contact-phone" name="studentPhone" type="tel" maxlength="25"></div>
+          <div class="form-field"><label for="student-home-address">Student home address</label><textarea id="student-home-address" name="homeAddress" maxlength="500" rows="2"></textarea></div>
           <div class="form-field"><label for="student-status">Enrolment status *</label><select id="student-status" name="status" required><option>Active</option><option>Inactive</option></select></div>
         </div>
+        <div class="student-email-consent">
+          <label><input id="student-email-consent" type="checkbox"> The student has agreed to receive school emails.</label>
+          <label><input id="parent-email-consent" type="checkbox"> The parent / guardian has agreed to receive school emails.</label>
+        </div>
         <div class="modal-actions"><button class="button button-outline" id="cancel-modal" type="button">Cancel</button><button class="button" type="submit" id="save-student">Save student record <span>→</span></button></div>
-        <p class="modal-note">Demo records are stored in this browser only. This is not a secure student information system.</p>
+        <p class="modal-note">Student records are stored in this browser and sync to the school database while an administrator is signed in. Parent accounts are linked using the registered parent email.</p>
+        <div class="portal-invite-controls" id="portal-invite-controls" hidden>
+          <strong>Portal access</strong>
+          <p>Save the student record first, then issue a one-time parent or student activation code. Share the code privately; it is shown only once and expires in 48 hours.</p>
+          <div><button class="button button-outline" type="button" data-portal-invite="parent">Issue parent access code</button><button class="button button-outline" type="button" data-portal-invite="student">Issue student access code</button></div>
+          <output id="portal-invite-result" hidden></output>
+        </div>
         <div class="modal-feedback" id="modal-feedback" role="status" aria-live="polite"></div>
       </form>
     </section>

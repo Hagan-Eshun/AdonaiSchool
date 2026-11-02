@@ -1,0 +1,38 @@
+.account-page{min-height:100vh;background:#f6f8fa}
+.account-main{padding:55px 0 75px}
+.account-wrap{width:min(980px,calc(100% - 40px));margin:0 auto}
+.account-header{max-width:680px;margin:0 auto 30px;text-align:center}
+.account-header .eyebrow{justify-content:center}
+.account-header h1{margin:13px 0;color:var(--navy);font-size:clamp(2rem,4vw,3rem)}
+.account-header p{font-size:.87rem;line-height:1.75}
+.account-panel,.account-card{padding:25px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 10px 32px rgba(27,47,78,.05)}
+.account-panel{max-width:600px;margin:0 auto}
+.account-panel h2,.account-card h2{margin:0 0 8px;color:var(--navy);font-size:1.2rem}
+.account-panel>p,.account-card>p{color:var(--muted);font-size:.8rem;line-height:1.7}
+.account-forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.account-form{display:grid;align-content:start;gap:8px;padding:17px;border:1px solid var(--line);border-radius:10px;background:#fbfcfd}
+.account-form h3{margin:0;color:var(--navy);font-size:.96rem}
+.account-form p{margin:0 0 4px;color:var(--muted);font-size:.72rem;line-height:1.6}
+.account-form label,.profile-form label{margin-top:5px;color:#526576;font-size:.73rem;font-weight:700}
+.account-form input,.profile-form input,.profile-form textarea{width:100%;min-height:42px;padding:10px 12px;border:1px solid #dfe6ec;border-radius:8px;background:#fff;color:var(--ink);font-size:.79rem}
+.account-form input:focus,.profile-form input:focus,.profile-form textarea:focus{outline:2px solid #eaf3fa;border-color:#7ca4c0}
+.account-form .button{width:100%;margin-top:5px}
+.account-feedback{min-height:1.3em;margin:12px 0 0;color:#526576;font-size:.76rem}
+.account-feedback-error{color:#a34840}
+.account-dashboard{max-width:980px;margin:0 auto}
+.account-dashboard-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:19px}
+.account-dashboard-heading h2{margin:5px 0;color:var(--navy);font-size:1.5rem}
+.account-dashboard-heading p{margin:0;color:var(--muted);font-size:.8rem}
+.account-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:17px}
+.profile-form{display:grid;gap:9px}
+.profile-form textarea{min-height:95px;resize:vertical}
+.profile-static{display:grid;gap:8px;margin:0 0 16px}
+.profile-static div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #edf0f3;font-size:.77rem}
+.profile-static dt{color:#84919d}.profile-static dd{margin:0;color:var(--navy);font-weight:700;text-align:right}
+.child-list{display:grid;gap:14px}
+.child-card{padding:18px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.child-card h3{margin:0 0 12px;color:var(--navy);font-size:1.06rem}
+.child-card .profile-static{margin:0}
+.account-footer{margin:28px 0 0;color:#84919d;font-size:.7rem;text-align:center}
+[hidden]{display:none!important}
+@media(max-width:700px){.account-main{padding:40px 0 55px}.account-forms,.account-columns{grid-template-columns:1fr}.account-panel,.account-card{padding:19px}.account-dashboard-heading{align-items:flex-start;flex-direction:column}}

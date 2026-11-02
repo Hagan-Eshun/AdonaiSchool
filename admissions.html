@@ -25,19 +25,22 @@
           <div class="step-item"><span>02</span><div><h3>Speak with admissions</h3><p>The school can explain current requirements, available places and any documents needed.</p></div></div>
           <div class="step-item"><span>03</span><div><h3>Complete the official application</h3><p>Follow the school's instructions to complete any required forms and assessment steps.</p></div></div>
         </div>
-        <div class="info-note"><strong>Important</strong><p>This demonstration form records an enquiry in this browser only. It does not submit an official application to the school.</p></div>
+        <div class="info-note"><strong>Important</strong><p>This enquiry is not an official admission or school portal registration. A parent account is linked by the registered parent email after the learner is enrolled and their school record is set up.</p></div>
       </div>
       <form class="form-card" id="admission-enquiry-form">
-        <div class="form-card-heading"><span class="form-icon">✦</span><div><h2>Student admissions enquiry</h2><p>Complete the form and review your enquiry.</p></div></div>
-        <div class="form-row"><label for="guardian-name">Parent / guardian name <span>*</span></label><input id="guardian-name" name="guardianName" required minlength="2" placeholder="Enter full name"></div>
-        <div class="form-row"><label for="email">Email address <span>*</span></label><input id="email" name="email" type="email" required placeholder="you@example.com"></div>
-        <div class="form-row"><label for="phone">Phone number <span>*</span></label><input id="phone" name="phone" type="tel" required minlength="7" placeholder="Enter contact number"></div>
+        <div class="form-card-heading"><span class="form-icon">✦</span><div><h2>Student admissions enquiry</h2><p>Parent and learner contact details are kept separately.</p></div></div>
+        <div class="form-row"><label for="guardian-name">Parent / guardian full name <span>*</span></label><input id="guardian-name" name="guardianName" required minlength="2" maxlength="120" autocomplete="name" placeholder="Enter parent / guardian full name"></div>
+        <div class="form-row"><label for="email">Parent / guardian email <span>*</span></label><input id="email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="parent@example.com"></div>
+        <div class="form-row"><label for="phone">Parent / guardian phone <span>*</span></label><input id="phone" name="phone" type="tel" required minlength="7" maxlength="25" autocomplete="tel" placeholder="Enter contact number"></div>
         <div class="form-row"><label for="learner-name">Learner's name <span>*</span></label><input id="learner-name" name="learnerName" required minlength="2" placeholder="Enter learner's full name"></div>
+        <div class="form-row"><label for="learner-email">Learner's email <span class="optional">(optional)</span></label><input id="learner-email" name="learnerEmail" type="email" maxlength="254" autocomplete="off" placeholder="learner@example.com"></div>
         <div class="form-row"><label for="level">Level of interest <span>*</span></label><select id="level" name="level" required><option value="">Choose a level</option><option>Early Years</option><option>Primary School</option><option>Junior High School</option><option>Senior High School</option><option>Other / not sure</option></select></div>
-        <div class="form-row"><label for="message">Message <span class="optional">(optional)</span></label><textarea id="message" name="message" rows="3" placeholder="Questions or additional information"></textarea></div>
-        <label class="check-row"><input type="checkbox" required> <span>I agree that the school may use these details to respond to this enquiry.</span></label>
-        <button class="button form-submit" type="submit">Save demo enquiry <span>→</span></button>
-        <p class="form-footnote">Prototype only · Do not enter sensitive personal information.</p>
+        <div class="form-row"><label for="message">Message <span class="optional">(optional)</span></label><textarea id="message" name="message" rows="3" maxlength="5000" placeholder="Questions or additional information"></textarea></div>
+        <label class="check-row"><input id="enquiry-consent" name="consent" type="checkbox" value="true" required> <span>I agree that the school may use these details to respond to this enquiry.</span></label>
+        <label class="check-row"><input id="guardian-email-consent" name="guardianEmailConsent" type="checkbox"> <span>The parent / guardian agrees to receive school announcements by email.</span></label>
+        <label class="check-row"><input id="learner-email-consent" name="learnerEmailConsent" type="checkbox"> <span>The learner agrees to receive school announcements at the learner email above.</span></label>
+        <button class="button form-submit" type="submit">Send admissions enquiry <span>→</span></button>
+        <p class="form-footnote">Admission enquiries are not automatically added to mailing lists or linked to an enrolled student's portal account.</p>
         <div id="form-feedback" class="form-feedback" role="status" aria-live="polite"></div>
       </form>
     </div></section>
