@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="admin-progress.css">
   <script src="js/app.js" defer></script>
+  <script src="js/announcements.js" defer></script>
   <script src="js/mailing.js" defer></script>
   <link rel="icon" href="images/Mlogo.jpg" type="image/x-icon">
 
@@ -146,8 +147,9 @@
         </section>
 
         <section class="panel announcements-panel" id="announcements-section">
-          <div class="panel-heading"><div><div class="eyebrow">PUBLIC WEBSITE</div><h2>Announcements</h2><p>Write and edit updates displayed in the News & notices section on the homepage.</p></div></div>
-          <div class="announcement-manager">
+          <div class="panel-heading"><div><div class="eyebrow">PUBLIC WEBSITE</div><h2>Announcements & events</h2><p>Publish, edit or remove updates shown in the News & notices section on the homepage.</p></div></div>
+          <p id="announcement-access-note">Sign in to the secure workspace below to manage homepage news and notices.</p>
+          <div class="announcement-manager" hidden>
             <form class="announcement-form" id="announcement-form">
               <input type="hidden" id="announcement-id">
               <div class="announcement-form-grid">
@@ -158,8 +160,8 @@
               <div class="announcement-form-actions"><button class="button" type="submit" id="save-announcement">Publish announcement <span>→</span></button><button class="button button-outline" type="button" id="cancel-announcement-edit" hidden>Cancel edit</button></div>
               <p class="announcement-feedback" id="announcement-feedback" role="status" aria-live="polite"></p>
             </form>
-            <div class="announcement-storage-note">Prototype only: announcements are saved in this browser. Other visitors and devices will not see them until a shared database and secure admin access are connected.</div>
-            <div class="announcement-list-heading"><h3>Published announcements</h3><span id="announcement-count">0 announcements</span></div>
+            <div class="announcement-storage-note">Published posts are shared on the public homepage. Choose Events to post an upcoming school event.</div>
+            <div class="announcement-list-heading"><h3>Published news & events</h3><span id="announcement-count">0 posts</span></div>
             <div class="announcement-list" id="announcement-list" aria-live="polite"></div>
           </div>
         </section>

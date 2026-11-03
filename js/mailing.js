@@ -253,6 +253,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const status = await apiRequest("api/status.php");
       csrfToken = status.csrf;
+      window.dispatchEvent(new CustomEvent("adonai:admin-session", {detail:status}));
       byId("mailing-setup-form").hidden = !status.needs_setup || status.authenticated;
       byId("mailing-login-form").hidden = status.needs_setup || status.authenticated;
       byId("mailing-workspace").hidden = !status.authenticated;
@@ -287,6 +288,9 @@ document.addEventListener("DOMContentLoaded", () => {
         body:JSON.stringify(data)
       });
       csrfToken = result.csrf;
+      window.dispatchEvent(new CustomEvent("adonai:admin-session", {
+        detail:{authenticated:true, csrf:result.csrf}
+      }));
       form.reset();
       await loadStatus();
     } catch (error) {

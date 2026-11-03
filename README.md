@@ -23,4 +23,8 @@ Students activate with the email on their school record and can update only thei
 
 The admissions enquiry form collects a parent/guardian name and email separately from the learner name and optional learner email. Enquiries and announcement permissions are stored in SQL, but an enquiry does not itself enroll a learner, create portal access, or add contacts to the mailing list.
 
+### Homepage news and events
+
+After signing in to the dashboard's secure workspace, use the Announcements section to publish, edit or remove homepage posts. Choose **Events** for upcoming school events; published posts are stored in MySQL and appear in the public homepage News & notices section for all visitors. Import the current `database/schema.sql` to create the shared announcements table.
+
 Do not put the Resend API key or database password in HTML/JavaScript or commit `private/config.php`. A verified sender domain and valid server configuration are required before the send endpoint will deliver messages.
