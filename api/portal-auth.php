@@ -8,7 +8,7 @@ $method = $_SERVER['REQUEST_METHOD'] ?? '';
 if ($method === 'GET') {
     requireMethod('GET');
     jsonResponse([
-        'authenticated' => in_array($_SESSION['portal_role'] ?? '', ['parent', 'student'], true),
+        'authenticated' => in_array($_SESSION['portal_role'] ?? '', ['parent', 'student', 'teacher'], true),
         'role' => $_SESSION['portal_role'] ?? null,
         'csrf' => portalCsrfToken(),
     ]);
@@ -18,13 +18,13 @@ $data = requestData();
 $action = $data['action'] ?? '';
 
 if ($action === 'logout') {
-    if (!in_array($_SESSION['portal_role'] ?? '', ['parent', 'student'], true)) {
+    if (!in_array($_SESSION['portal_role'] ?? '', ['parent', 'student', 'teacher'], true)) {
         jsonResponse(['error' => 'You are not signed in.'], 401);
     }
     if (!hash_equals(portalCsrfToken(), (string) ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''))) {
         jsonResponse(['error' => 'The security token expired. Refresh and try again.'], 403);
     }
-    unset($_SESSION['portal_role'], $_SESSION['portal_parent_id'], $_SESSION['portal_student_id'], $_SESSION['portal_csrf']);
+    unset($_SESSION['portal_role'], $_SESSION['portal_parent_id'], $_SESSION['portal_student_id'], $_SESSION['portal_teacher_id'], $_SESSION['portal_csrf']);
     session_regenerate_id(true);
     jsonResponse(['ok' => true]);
 }
@@ -37,8 +37,11 @@ if (!hash_equals(portalCsrfToken(), (string) ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '
 }
 
 $role = $data['role'] ?? '';
-if (!in_array($role, ['parent', 'student'], true)) {
-    jsonResponse(['error' => 'Choose the parent or student portal.'], 422);
+if (!in_array($role, ['parent', 'student', 'teacher'], true)) {
+    jsonResponse(['error' => 'Choose a valid school portal.'], 422);
+}
+if ($role === 'teacher' && !in_array($action, ['login', 'activate'], true)) {
+    jsonResponse(['error' => 'Unsupported teacher portal action.'], 422);
 }
 $email = strtolower(trim((string) ($data['email'] ?? '')));
 $password = (string) ($data['password'] ?? '');
@@ -49,7 +52,14 @@ if (!validEmail($email) || strlen($password) < 12 || strlen($password) > 200) {
 $pdo = database();
 if ($action === 'login') {
     checkPortalLoginRateLimit($pdo);
-    if ($role === 'parent') {
+    if ($role === 'teacher') {
+        $statement = $pdo->prepare(
+            'SELECT id, password_hash FROM portal_teachers WHERE email = ? AND status = \'Active\' LIMIT 1'
+        );
+        $statement->execute([$email]);
+        $account = $statement->fetch();
+        $accountId = $account ? (int) $account['id'] : null;
+    } elseif ($role === 'parent') {
         $statement = $pdo->prepare('SELECT id, password_hash FROM portal_parents WHERE email = ? LIMIT 1');
         $statement->execute([$email]);
         $account = $statement->fetch();
@@ -64,9 +74,11 @@ if ($action === 'login') {
         usleep(300000);
         jsonResponse(['error' => 'Email or password is incorrect.'], 401);
     }
-    unset($_SESSION['portal_parent_id'], $_SESSION['portal_student_id']);
+    unset($_SESSION['mail_admin_id'], $_SESSION['portal_parent_id'], $_SESSION['portal_student_id'], $_SESSION['portal_teacher_id']);
     $_SESSION['portal_role'] = $role;
-    if ($role === 'parent') {
+    if ($role === 'teacher') {
+        $_SESSION['portal_teacher_id'] = $accountId;
+    } elseif ($role === 'parent') {
         $_SESSION['portal_parent_id'] = $accountId;
     } else {
         $_SESSION['portal_student_id'] = $accountId;
@@ -87,20 +99,41 @@ if ($role === 'student' && ($studentId === '' || strlen($studentId) > 40)) {
 
 try {
     $pdo->beginTransaction();
-    $statement = $pdo->prepare(
-        'SELECT id, email, role, student_id FROM portal_invites
-         WHERE token_hash = ? AND consumed_at IS NULL AND expires_at > NOW()
-         FOR UPDATE'
-    );
+    if ($role === 'teacher') {
+        $statement = $pdo->prepare(
+            'SELECT i.id, i.email, t.id AS teacher_id
+             FROM teacher_portal_invites i
+             JOIN portal_teachers t ON t.id = i.teacher_id
+             WHERE i.token_hash = ? AND i.consumed_at IS NULL AND i.expires_at > NOW()
+             FOR UPDATE'
+        );
+    } else {
+        $statement = $pdo->prepare(
+            'SELECT id, email, role, student_id FROM portal_invites
+             WHERE token_hash = ? AND consumed_at IS NULL AND expires_at > NOW()
+             FOR UPDATE'
+        );
+    }
     $statement->execute([hash('sha256', $inviteCode)]);
     $invite = $statement->fetch();
-    if (!$invite || $invite['email'] !== $email || $invite['role'] !== $role ||
+    if (!$invite || $invite['email'] !== $email ||
+        $role !== 'teacher' && $invite['role'] !== $role ||
         $role === 'student' && $invite['student_id'] !== $studentId) {
         $pdo->rollBack();
         jsonResponse(['error' => 'The access code, email, or student ID is incorrect or expired. Contact the school office.'], 400);
     }
 
-    if ($role === 'parent') {
+    if ($role === 'teacher') {
+        $accountId = (int) $invite['teacher_id'];
+        $activateTeacher = $pdo->prepare(
+            'UPDATE portal_teachers SET password_hash = ?, status = \'Active\' WHERE id = ? AND email = ?'
+        );
+        $activateTeacher->execute([password_hash($password, PASSWORD_DEFAULT), $accountId, $email]);
+        if ($activateTeacher->rowCount() !== 1) {
+            $pdo->rollBack();
+            jsonResponse(['error' => 'The teacher account could not be activated. Contact the school office.'], 409);
+        }
+    } elseif ($role === 'parent') {
         $existing = $pdo->prepare('SELECT id FROM portal_parents WHERE email = ? LIMIT 1');
         $existing->execute([$email]);
         if ($existing->fetchColumn()) {
@@ -148,7 +181,11 @@ try {
         $accountId = $studentId;
     }
 
-    $consume = $pdo->prepare('UPDATE portal_invites SET consumed_at = NOW() WHERE id = ?');
+    $consume = $pdo->prepare(
+        $role === 'teacher'
+            ? 'UPDATE teacher_portal_invites SET consumed_at = NOW() WHERE id = ?'
+            : 'UPDATE portal_invites SET consumed_at = NOW() WHERE id = ?'
+    );
     $consume->execute([$invite['id']]);
     $pdo->commit();
 } catch (PDOException $error) {
@@ -159,10 +196,12 @@ try {
     jsonResponse(['error' => 'The portal account could not be activated. Contact the school office.'], 500);
 }
 
-unset($_SESSION['portal_parent_id'], $_SESSION['portal_student_id']);
+unset($_SESSION['mail_admin_id'], $_SESSION['portal_parent_id'], $_SESSION['portal_student_id'], $_SESSION['portal_teacher_id']);
 $_SESSION['portal_role'] = $role;
 if ($role === 'parent') {
     $_SESSION['portal_parent_id'] = $accountId;
+} elseif ($role === 'teacher') {
+    $_SESSION['portal_teacher_id'] = $accountId;
 } else {
     $_SESSION['portal_student_id'] = $accountId;
 }

@@ -11,8 +11,11 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="admin-progress.css">
   <script src="js/app.js" defer></script>
+  <script src="js/greeting.js" defer></script>
+  <script src="js/teacher-applications.js" defer></script>
   <script src="js/announcements.js" defer></script>
   <script src="js/mailing.js" defer></script>
+  <script src="js/password-toggle.js" defer></script>
   <link rel="icon" href="images/Mlogo.jpg" type="image/x-icon">
 
 </head>
@@ -29,7 +32,7 @@
         <a class="side-link" href="#students-section"><span>♙</span> Student records <span class="nav-count" id="sidebar-student-count">0</span></a>
         <a class="side-link" href="#progress-section"><span>▤</span> Progress tracking</a>
         <a class="side-link" href="#teacher-progress"><span>♧</span> Teacher progress</a>
-        <a class="side-link" href="#teacher-applications"><span>✉</span> Teacher applications</a>
+        <a class="side-link" href="teacher-applications.html"><span>✉</span> Teacher applications</a>
         <a class="side-link" href="#announcements-section"><span>◉</span> Announcements</a>
         <a class="side-link" href="#mailing-section"><span>✉</span> Email messages</a>
         <a class="side-link" href="#students-section" data-not-ready="Subjects"><span>▧</span> Subjects</a>
@@ -56,26 +59,16 @@
       </header>
 
       <div class="dashboard-content">
-        <section class="recruitment-overview" aria-label="Teacher recruitment overview">
-          <article class="recruitment-summary recruitment-stages">
-            <h2><span aria-hidden="true">▥</span> Candidate Stages</h2>
+        <section class="recruitment-overview recruitment-overview-applications" aria-label="Teacher applications">
+          <article class="recruitment-summary">
+            <h2><span aria-hidden="true">▥</span> Applications</h2>
             <div class="recruitment-metrics">
-              <button class="recruitment-metric" type="button" data-application-stage="application" aria-controls="teacher-application-list" aria-expanded="false"><span class="metric-label application-label">▣ <span>Application</span></span><strong id="stage-application-count">0</strong><small>Awaiting review</small></button>
-              <button class="recruitment-metric" type="button" data-application-stage="shortlist" aria-controls="teacher-application-list" aria-expanded="false"><span class="metric-label shortlist-label">☷ <span>Shortlist</span></span><strong id="stage-shortlist-count">0</strong><small>Avg. time in stage: <b>—</b></small></button>
-              <button class="recruitment-metric" type="button" data-application-stage="interview" aria-controls="teacher-application-list" aria-expanded="false"><span class="metric-label interview-label">♙ <span>Interview</span></span><strong id="stage-interview-count">0</strong><small>Avg. time in stage: <b>—</b></small></button>
-              <button class="recruitment-metric" type="button" data-application-stage="offer" aria-controls="teacher-application-list" aria-expanded="false"><span class="metric-label offer-label">▣ <span>Offer</span></span><strong id="stage-offer-count">0</strong><small>Avg. time in stage: <b>—</b></small></button>
-            </div>
-          </article>
-          <article class="recruitment-summary recruitment-decisions">
-            <h2><span aria-hidden="true">⚒</span> Final Decision</h2>
-            <div class="recruitment-metrics">
-              <button class="recruitment-metric" type="button" data-application-stage="hired" aria-controls="teacher-application-list" aria-expanded="false"><span class="metric-label hired-label">▱ <span>Hired</span></span><strong id="stage-hired-count">0</strong><small>Acceptance rate: <b id="hired-rate">0%</b></small></button>
-              <button class="recruitment-metric" type="button" data-application-stage="rejected" aria-controls="teacher-application-list" aria-expanded="false"><span class="metric-label rejected-label">⊗ <span>Rejected</span></span><strong id="stage-rejected-count">0</strong><small>Rejection rate: <b id="rejected-rate">0%</b></small></button>
+              <a class="recruitment-metric" href="teacher-applications.html"><span class="metric-label application-label">▣ <span>Application pipeline</span></span><strong id="teacher-application-total">0</strong><small>View applications, shortlist, interviews and decisions <span aria-hidden="true">→</span></small></a>
             </div>
           </article>
         </section>
         <section class="welcome-row">
-          <div><div class="eyebrow">SCHOOL ADMINISTRATION</div><h1>Good day, Administrator <span>✦</span></h1><p>Here is an overview of your school records and enrolment.</p></div>
+          <div><div class="eyebrow">SCHOOL ADMINISTRATION</div><h1><span data-time-greeting data-greeting-name="Administrator">Good day, Administrator.</span> <span>✦</span></h1><p>Here is an overview of your school records and enrolment.</p></div>
           <button class="button" id="add-student-top" type="button"><span>＋</span> Register student</button>
         </section>
 
@@ -87,7 +80,7 @@
         </section>
 
         <section class="panel student-panel" id="students-section">
-          <div class="panel-heading"><div><div class="eyebrow">STUDENT DIRECTORY</div><h2>Student records</h2><p>Register and manage learners across the school's levels.</p></div><button class="button" id="add-student-panel" type="button"><span>＋</span> Add student</button></div>
+          <div class="panel-heading"><div><div class="eyebrow">STUDENT DIRECTORY</div><h2>Student records</h2><p>Register and manage learners across the school's levels.</p></div></div>
           <div class="filter-bar">
             <label class="search-box"><span>⌕</span><input id="student-search" type="search" placeholder="Search name, student ID or parent..." aria-label="Search students"><kbd>⌘ K</kbd></label>
             <select id="level-filter" aria-label="Filter by school level"><option value="">All school levels</option><option>Early Years</option><option>Primary School</option><option>Junior High School</option><option>Senior High School</option></select>
@@ -98,7 +91,7 @@
           <div class="table-meta"><span id="record-count">Showing 0 students</span><span class="demo-label"><span></span> Demo data</span></div>
           <div class="table-wrap"><table><thead><tr><th><input id="select-all" type="checkbox" aria-label="Select visible students"></th><th>STUDENT</th><th>STUDENT ID</th><th>LEVEL / CLASS</th><th>GUARDIAN CONTACT</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="student-table-body"></tbody></table></div>
           <div class="empty-state" id="empty-state" hidden><div class="empty-icon">⌕</div><h3>No students found</h3><p>Try changing your search or filters, or register a new student.</p><button class="button button-outline" id="empty-add-student" type="button">Register a student</button></div>
-          <div class="table-footer"><span id="selection-summary">No students selected</span><div class="table-footer-actions"><button class="button button-outline button-small" id="delete-selected" type="button" disabled>Delete selected</button><button class="button button-outline button-small" id="export-visible" type="button">Export CSV</button></div></div>
+          <div class="table-footer"><span id="selection-summary">No students selected</span><div class="table-footer-actions"><button class="button button-outline button-small" id="delete-selected" type="button" disabled>Delete selected</button><button class="button button-outline button-small" id="view-all-students" type="button" aria-expanded="false" hidden>View All</button><button class="button button-outline button-small" id="export-visible" type="button">Export CSV</button></div></div>
         </section>
 
         <section class="panel progress-tracking-panel" id="progress-section">
@@ -138,29 +131,22 @@
           <p class="progress-disclaimer">These student results and teacher assignments are fictional samples for this browser prototype, not official school records. New students show no results until results are connected. For live progress across devices, this dashboard needs a secure shared database and authenticated teacher/admin accounts.</p>
         </section>
 
-        <section class="panel teacher-applications-panel" id="teacher-applications">
-          <div class="panel-heading"><div><div class="eyebrow">RECRUITMENT</div><h2>Teacher applications</h2><p>Review applicant details and update each application's status.</p></div><a class="button button-small" href="teacher-application.html">Open application form <span>↗</span></a></div>
-          <p class="application-review-feedback" id="teacher-application-review-feedback" role="status" aria-live="polite"></p>
-          <div class="application-results-toolbar"><p id="application-results-label">Showing all applications</p><button class="button button-outline button-small" id="show-all-applications" type="button" hidden>Show all applicants</button></div>
-          <div class="application-review-list" id="teacher-application-list"></div>
-          <p class="application-storage-note">Demo workspace · Applications and review statuses are stored in this browser only. This page has no administrator authentication.</p>
-        </section>
-
         <section class="panel announcements-panel" id="announcements-section">
-          <div class="panel-heading"><div><div class="eyebrow">PUBLIC WEBSITE</div><h2>Announcements & events</h2><p>Publish, edit or remove updates shown in the News & notices section on the homepage.</p></div></div>
-          <p id="announcement-access-note">Sign in to the secure workspace below to manage homepage news and notices.</p>
+          <div class="panel-heading"><div><div class="eyebrow">PUBLIC WEBSITE</div><h2>Announcements & events</h2><p>Publish, edit or remove updates shown on the News & notices page.</p></div></div>
+          <p id="announcement-access-note">Sign in to the secure workspace below to manage news and notices.</p>
           <div class="announcement-manager" hidden>
-            <form class="announcement-form" id="announcement-form">
+            <form class="announcement-form" id="announcement-form" enctype="multipart/form-data">
               <input type="hidden" id="announcement-id">
               <div class="announcement-form-grid">
                 <div class="announcement-field"><label for="announcement-title">Announcement title *</label><input id="announcement-title" name="title" required maxlength="90" placeholder="e.g. School reopens on Monday"></div>
                 <div class="announcement-field"><label for="announcement-category">Category</label><select id="announcement-category" name="category"><option>School update</option><option>Admissions</option><option>Events</option><option>Important notice</option></select></div>
-                <div class="announcement-field announcement-field-wide"><label for="announcement-body">Message *</label><textarea id="announcement-body" name="body" required maxlength="600" rows="4" placeholder="Write the announcement visitors should see..."></textarea></div>
+                <div class="announcement-field announcement-field-wide"><label for="announcement-body">Caption / message *</label><textarea id="announcement-body" name="body" required maxlength="600" rows="4" placeholder="Write a caption or the announcement visitors should see..."></textarea></div>
+                <div class="announcement-field announcement-field-wide"><label for="announcement-media">Photos and videos</label><input id="announcement-media" name="media[]" type="file" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,video/quicktime" multiple aria-describedby="announcement-media-help"><small class="announcement-media-help" id="announcement-media-help">Add up to 4 photos or videos. Each file can be up to 10 MB (25 MB combined). Supported: JPG, PNG, GIF, WebP, MP4, WebM and MOV.</small><div class="announcement-existing-media" id="announcement-existing-media" aria-live="polite"></div></div>
               </div>
               <div class="announcement-form-actions"><button class="button" type="submit" id="save-announcement">Publish announcement <span>→</span></button><button class="button button-outline" type="button" id="cancel-announcement-edit" hidden>Cancel edit</button></div>
               <p class="announcement-feedback" id="announcement-feedback" role="status" aria-live="polite"></p>
             </form>
-            <div class="announcement-storage-note">Published posts are shared on the public homepage. Choose Events to post an upcoming school event.</div>
+            <div class="announcement-storage-note">Published posts are shared on the public News & notices page. Add photos or videos with a caption; choose Events for an upcoming school event.</div>
             <div class="announcement-list-heading"><h3>Published news & events</h3><span id="announcement-count">0 posts</span></div>
             <div class="announcement-list" id="announcement-list" aria-live="polite"></div>
           </div>
@@ -229,7 +215,7 @@
         </section>
 
         <section class="bottom-grid" id="settings-section">
-          <article class="panel quick-panel"><div class="panel-heading compact"><div><div class="eyebrow">QUICK ACTIONS</div><h2>Manage your school</h2></div></div><div class="quick-links"><button type="button" data-not-ready="Classes"><span class="quick-icon quick-blue">▤</span><span><strong>Manage classes</strong><small>Organise school classes</small></span><b>→</b></button><button type="button" data-not-ready="Teachers"><span class="quick-icon quick-gold">♧</span><span><strong>Manage teachers</strong><small>Staff records and assignments</small></span><b>→</b></button><a href="admissions.html"><span class="quick-icon quick-green">✉</span><span><strong>Admissions enquiries</strong><small>View the public enquiry form</small></span><b>→</b></a></div></article>
+          <article class="panel quick-panel"><div class="panel-heading compact"><div><div class="eyebrow">QUICK ACTIONS</div><h2>Manage your school</h2></div></div><div class="quick-links"><button type="button" data-not-ready="Classes"><span class="quick-icon quick-blue">▤</span><span><strong>Manage classes</strong><small>Organise school classes</small></span><b>→</b></button><a href="teacher-management.html"><span class="quick-icon quick-gold">♧</span><span><strong>Manage teachers</strong><small>Accounts and class assignments</small></span><b>→</b></a><a href="admissions.html"><span class="quick-icon quick-green">✉</span><span><strong>Admissions enquiries</strong><small>View the public enquiry form</small></span><b>→</b></a></div></article>
           <article class="panel system-panel"><div class="panel-heading compact"><div><div class="eyebrow">SYSTEM STATUS</div><h2>Prototype information</h2></div><span class="system-indicator">DEMO</span></div><div class="system-row"><span>Student storage</span><strong><span class="system-dot"></span> This browser</strong></div><div class="system-row"><span>Authentication</span><strong>Not connected</strong></div><div class="system-row"><span>Shared database</span><strong>Not connected</strong></div><p class="system-note">Use fictional data only until a secure backend and access controls are implemented.</p></article>
         </section>
         <footer class="admin-footer"><span>© <span id="current-year"></span> Adonai International School</span><span>Administrator workspace · Frontend prototype</span></footer>

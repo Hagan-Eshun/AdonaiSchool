@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Secure teacher class roster and student results workspace.">
+  <title>Teacher Portal | Adonai International School</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="portal-account.css">
+  <link rel="stylesheet" href="teacher-workspace.css">
+  <link rel="icon" href="images/Mlogo.jpg" type="image/x-icon">
+  <script src="js/greeting.js" defer></script>
+  <script src="js/teacher-portal.js" defer></script>
+  <script src="js/password-toggle.js" defer></script>
+</head>
+<body class="account-page teacher-workspace-page">
+  <header class="site-header"><div class="container nav-wrap">
+    <a class="brand" href="index.html"><span class="brand-mark">A<span>+</span></span><span class="brand-copy"><strong>ADONAI</strong><small>INTERNATIONAL SCHOOL</small></span></a>
+    <a class="text-link" href="portal.html">← All portals</a>
+  </div></header>
+  <main class="account-main">
+    <div class="account-wrap teacher-workspace-wrap">
+      <header class="account-header"><div class="eyebrow">TEACHING & LEARNING</div><h1>Teacher results workspace</h1><p>Manage subjects, terms, and results for your assigned classes. Student registration is handled by the school administrator.</p></header>
+      <section class="account-panel" id="teacher-access">
+        <form class="account-form teacher-login-form" id="teacher-setup-form" hidden>
+          <h3>Set up your teacher password</h3><p>This one-time link expires after 48 hours. Create a password of at least 12 characters.</p>
+          <label for="teacher-setup-email">Teacher email</label><input id="teacher-setup-email" name="email" type="email" maxlength="254" autocomplete="username" required>
+          <label for="teacher-setup-password">Create password</label><input id="teacher-setup-password" name="password" type="password" minlength="12" maxlength="200" autocomplete="new-password" required>
+          <label for="teacher-setup-password-confirm">Confirm password</label><input id="teacher-setup-password-confirm" name="password_confirm" type="password" minlength="12" maxlength="200" autocomplete="new-password" required>
+          <button class="button" type="submit">Set password and sign in <span>→</span></button>
+        </form>
+        <form class="account-form teacher-login-form" id="teacher-login-form">
+          <h3>Teacher sign in</h3><p>Use your school email and password. Newly hired teachers can set their password from the one-time link sent by the school.</p>
+          <label for="teacher-login-email">Teacher email</label><input id="teacher-login-email" name="email" type="email" maxlength="254" autocomplete="username" required>
+          <label for="teacher-login-password">Password</label><input id="teacher-login-password" name="password" type="password" autocomplete="current-password" required>
+          <button class="button" type="submit">Sign in <span>→</span></button>
+        </form>
+        <p class="account-feedback" id="teacher-feedback" role="status" aria-live="polite"></p>
+        <p class="form-footnote">Teacher accounts and class assignments are created by the school administrator. Student records and results are restricted to assigned classes.</p>
+      </section>
+      <section class="account-dashboard" id="teacher-dashboard" hidden>
+        <div class="account-dashboard-heading teacher-dashboard-heading">
+          <div><div class="eyebrow">CLASS WORKSPACE</div><h2 id="teacher-welcome" data-time-greeting>Good day.</h2><p>Your access is limited to the classes assigned to this account.</p></div>
+          <button class="button button-outline" id="teacher-sign-out" type="button">Sign out</button>
+        </div>
+        <p class="teacher-workspace-feedback" id="workspace-feedback" role="status" aria-live="polite"></p>
+        <section class="teacher-class-panel" aria-labelledby="teacher-class-heading">
+          <div class="teacher-panel-heading"><div><div class="eyebrow">ASSIGNED CLASS</div><h2 id="teacher-class-heading">Choose a class</h2></div><label for="teacher-class-select">Class<select id="teacher-class-select" required><option value="">Select assigned class</option></select></label></div>
+          <div class="teacher-management-grid">
+            <form class="teacher-tool-card" id="teacher-subject-form">
+              <h3>Add a class subject</h3><p>Subjects are available to teachers assigned to this same class.</p>
+              <label for="teacher-subject-name">Subject name</label><input id="teacher-subject-name" name="subject_name" maxlength="100" required>
+              <button class="button button-small" type="submit">Add subject</button>
+            </form>
+            <form class="teacher-tool-card" id="teacher-term-form">
+              <h3>Add a term or semester</h3><p>Set the year and create as many reporting periods as the school uses.</p>
+              <div class="teacher-name-fields"><div><label for="teacher-academic-year">Academic year</label><input id="teacher-academic-year" name="academic_year" maxlength="20" required></div><div><label for="teacher-term-name">Term / semester</label><input id="teacher-term-name" name="term_name" maxlength="40" placeholder="Term 1" required></div></div>
+              <button class="button button-small" type="submit">Add term</button>
+            </form>
+          </div>
+        </section>
+        <section class="teacher-results-panel" aria-labelledby="teacher-results-heading">
+          <div class="teacher-panel-heading teacher-results-heading"><div><div class="eyebrow">CLASS RESULTS</div><h2 id="teacher-results-heading">Enter and review results</h2><p>Enter scores from 0 to 100. Leave a score blank to remove that student's result for the selected subject and term. Student rosters are managed by the school administrator.</p></div><label for="teacher-term-select">Reporting term<select id="teacher-term-select" required><option value="">Select term</option></select></label></div>
+          <div class="teacher-results-meta" id="teacher-results-meta"></div>
+          <form id="teacher-results-form">
+            <div class="teacher-results-table-wrap"><table class="teacher-results-table"><thead id="teacher-results-head"></thead><tbody id="teacher-results-body"></tbody></table></div>
+            <div class="teacher-results-actions"><span id="teacher-record-count">Select an assigned class and term to view its records.</span><button class="button" id="teacher-save-results" type="submit" disabled>Save class results <span>→</span></button></div>
+          </form>
+        </section>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="container footer-bottom"><span>© <span id="current-year"></span> Adonai International School</span><a href="index.html">Back to homepage ↑</a></div></footer>
+</body>
+</html>

@@ -17,6 +17,16 @@ function requirePortalRole(string $role, bool $checkCsrf = false): void
     if (($_SESSION['portal_role'] ?? '') !== $role) {
         jsonResponse(['error' => 'Sign in to the correct school portal first.'], 401);
     }
+    if ($role === 'teacher') {
+        $statement = database()->prepare(
+            'SELECT 1 FROM portal_teachers WHERE id = ? AND status = \'Active\' LIMIT 1'
+        );
+        $statement->execute([(int) ($_SESSION['portal_teacher_id'] ?? 0)]);
+        if (!$statement->fetchColumn()) {
+            unset($_SESSION['portal_role'], $_SESSION['portal_teacher_id'], $_SESSION['portal_csrf']);
+            jsonResponse(['error' => 'This teacher account is inactive. Contact the school administrator.'], 401);
+        }
+    }
     if ($checkCsrf && !hash_equals(portalCsrfToken(), (string) ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''))) {
         jsonResponse(['error' => 'The security token expired. Refresh and try again.'], 403);
     }

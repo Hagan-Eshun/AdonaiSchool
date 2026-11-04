@@ -54,6 +54,7 @@ if ($action === 'setup') {
 if ($action === 'setup') {
     $_SESSION['mail_admin_id'] = (int) $pdo->lastInsertId();
 }
+unset($_SESSION['portal_role'], $_SESSION['portal_parent_id'], $_SESSION['portal_student_id'], $_SESSION['portal_teacher_id']);
 session_regenerate_id(true);
 unset($_SESSION['mail_csrf']);
 jsonResponse(['ok' => true, 'csrf' => csrfToken()]);

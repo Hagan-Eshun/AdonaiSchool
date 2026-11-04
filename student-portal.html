@@ -11,7 +11,9 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="portal-account.css">
   <link rel="icon" href="images/Mlogo.jpg" type="image/x-icon">
+  <script src="js/greeting.js" defer></script>
   <script src="js/portal-account.js" defer></script>
+  <script src="js/password-toggle.js" defer></script>
 </head>
 <body class="account-page" data-portal-role="student">
   <header class="site-header"><div class="container nav-wrap">
@@ -43,7 +45,7 @@
         <p class="form-footnote">For your safety, never share your password or one-time access code. Contact the school office if you need help.</p>
       </section>
       <section class="account-dashboard" id="portal-dashboard" hidden>
-        <div class="account-dashboard-heading"><div><div class="eyebrow">MY SCHOOL PROFILE</div><h2 id="student-welcome">Welcome</h2><p>Update your contact details. Your name, class and school records can only be changed by school staff.</p></div><button class="button button-outline" id="portal-sign-out" type="button">Sign out</button></div>
+        <div class="account-dashboard-heading"><div><div class="eyebrow">MY SCHOOL PROFILE</div><h2 id="student-welcome" data-time-greeting>Good day.</h2><p>Update your contact details. Your name, class and school records can only be changed by school staff.</p></div><button class="button button-outline" id="portal-sign-out" type="button">Sign out</button></div>
         <div class="account-columns">
           <article class="account-card"><h2>School details</h2><dl class="profile-static" id="student-school-details"></dl></article>
           <article class="account-card"><h2>My contact details</h2><form class="profile-form" id="student-profile-form">

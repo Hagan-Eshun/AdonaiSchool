@@ -109,6 +109,10 @@ document.addEventListener("DOMContentLoaded", () => {
         window.location.href = "student/portal.html";
         return;
       }
+      if (button.dataset.role === "Teacher") {
+        window.location.href = "teacher-portal.html";
+        return;
+      }
       if (!portalFeedback) return;
       portalFeedback.replaceChildren();
       const heading = document.createElement("strong");
@@ -119,140 +123,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
-
-/* ===== Demo teacher application review ===== */
-(() => {
-  "use strict";
-  const STORAGE_KEY = "adonai_demo_teacher_applications_v1";
-  const STATUSES = ["Pending review", "Under review", "Shortlisted", "Interview", "Offer", "Hired", "Rejected", "Declined"];
-  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[character]));
-  const STAGE_LABELS = {application:"Applications", shortlist:"Shortlisted", interview:"Interviews", offer:"Offers", hired:"Hired", rejected:"Rejected"};
-  const stageForStatus = status => {
-    if (status === "Pending review") return "application";
-    if (status === "Under review" || status === "Shortlisted") return "shortlist";
-    if (status === "Interview") return "interview";
-    if (status === "Offer") return "offer";
-    if (status === "Hired") return "hired";
-    if (status === "Rejected" || status === "Declined") return "rejected";
-    return "";
-  };
-  const isValidApplication = application => application && typeof application === "object" &&
-    ["id", "name", "email", "phone", "role", "experience", "qualification", "submittedAt"].every(key => typeof application[key] === "string") &&
-    (application.message === undefined || typeof application.message === "string");
-  let activeStageFilter = "";
-
-  function readApplications() {
-    const applications = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    if (!Array.isArray(applications) || !applications.every(isValidApplication)) {
-      throw new Error("Saved teacher applications have an invalid format.");
-    }
-    return applications;
-  }
-
-  function renderApplications(container, feedback) {
-    let applications;
-    try {
-      applications = readApplications();
-    } catch (error) {
-      console.error("Could not load teacher applications.", error);
-      feedback.textContent = "Teacher applications could not be loaded from this browser.";
-      container.replaceChildren();
-      return;
-    }
-
-    feedback.textContent = applications.length
-      ? `${applications.length} application${applications.length === 1 ? "" : "s"} saved in this browser.`
-      : "No teacher applications have been submitted in this browser.";
-    const counts = {application:0, shortlist:0, interview:0, offer:0, hired:0, rejected:0};
-    applications.forEach(application => {
-      const status = application.status;
-      if (status === "Pending review") counts.application++;
-      else if (status === "Under review" || status === "Shortlisted") counts.shortlist++;
-      else if (status === "Interview") counts.interview++;
-      else if (status === "Offer") counts.offer++;
-      else if (status === "Hired") counts.hired++;
-      else if (status === "Rejected" || status === "Declined") counts.rejected++;
-    });
-    Object.entries(counts).forEach(([stage, count]) => {
-      const target = document.getElementById(`stage-${stage}-count`);
-      if (target) target.textContent = count;
-    });
-    const total = applications.length;
-    const hiredRate = document.getElementById("hired-rate");
-    const rejectedRate = document.getElementById("rejected-rate");
-    if (hiredRate) hiredRate.textContent = `${total ? (counts.hired / total * 100).toFixed(1) : "0.0"}%`;
-    if (rejectedRate) rejectedRate.textContent = `${total ? (counts.rejected / total * 100).toFixed(1) : "0.0"}%`;
-    const visibleApplications = activeStageFilter
-      ? applications.filter(application => stageForStatus(application.status) === activeStageFilter)
-      : applications;
-    const resultsLabel = document.getElementById("application-results-label");
-    const showAllButton = document.getElementById("show-all-applications");
-    if (resultsLabel) {
-      resultsLabel.textContent = activeStageFilter
-        ? `${STAGE_LABELS[activeStageFilter]} · ${visibleApplications.length} applicant${visibleApplications.length === 1 ? "" : "s"}`
-        : `Showing all ${applications.length} application${applications.length === 1 ? "" : "s"}`;
-    }
-    if (showAllButton) showAllButton.hidden = !activeStageFilter;
-    document.querySelectorAll("[data-application-stage]").forEach(button => {
-      const selected = button.dataset.applicationStage === activeStageFilter;
-      button.classList.toggle("is-selected", selected);
-      button.setAttribute("aria-expanded", String(selected));
-    });
-    container.innerHTML = visibleApplications.length ? visibleApplications.map(application => {
-      const status = STATUSES.includes(application.status) ? application.status : "Pending review";
-      const submittedAt = application.submittedAt ? new Date(application.submittedAt).toLocaleString() : "Date unavailable";
-      return `<article class="application-review-card">
-        <div class="application-review-heading"><div><h3>${escapeHtml(application.name)}</h3><p>${escapeHtml(application.role)} · Submitted ${escapeHtml(submittedAt)}</p></div>
-          <label class="application-status">Review status<select data-application-status data-id="${escapeHtml(application.id)}">${STATUSES.map(option => `<option${option === status ? " selected" : ""}>${option}</option>`).join("")}</select></label>
-        </div>
-        <dl class="application-details">
-          <div><dt>Email</dt><dd>${escapeHtml(application.email)}</dd></div>
-          <div><dt>Phone</dt><dd>${escapeHtml(application.phone)}</dd></div>
-          <div><dt>Qualifications</dt><dd>${escapeHtml(application.qualification)}</dd></div>
-          <div><dt>Teaching experience</dt><dd>${escapeHtml(application.experience)}</dd></div>
-          ${application.message ? `<div class="application-additional"><dt>Additional information</dt><dd>${escapeHtml(application.message)}</dd></div>` : ""}
-          <div><dt>Reference</dt><dd>${escapeHtml(application.id)}</dd></div>
-        </dl>
-      </article>`;
-    }).join("") : activeStageFilter
-      ? `<p class="application-empty-state">No ${STAGE_LABELS[activeStageFilter].toLowerCase()} applicants are available.</p>`
-      : '<p class="application-empty-state">Submitted applications will appear here for review.</p>';
-  }
-
-  document.addEventListener("DOMContentLoaded", () => {
-    const container = document.getElementById("teacher-application-list");
-    const feedback = document.getElementById("teacher-application-review-feedback");
-    if (!container || !feedback) return;
-    renderApplications(container, feedback);
-    document.querySelectorAll("[data-application-stage]").forEach(button => {
-      button.addEventListener("click", () => {
-        activeStageFilter = button.dataset.applicationStage;
-        renderApplications(container, feedback);
-        document.getElementById("teacher-applications").scrollIntoView({behavior:"smooth", block:"start"});
-      });
-    });
-    document.getElementById("show-all-applications").addEventListener("click", () => {
-      activeStageFilter = "";
-      renderApplications(container, feedback);
-    });
-    container.addEventListener("change", event => {
-      if (!(event.target instanceof Element)) return;
-      const select = event.target.closest("[data-application-status]");
-      if (!select || !STATUSES.includes(select.value)) return;
-      try {
-        const applications = readApplications();
-        const application = applications.find(record => record.id === select.dataset.id);
-        if (!application) throw new Error("The selected application was not found.");
-        application.status = select.value;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(applications));
-        renderApplications(container, feedback);
-      } catch (error) {
-        console.error("Could not update teacher application status.", error);
-        feedback.textContent = "The review status could not be saved. Check browser storage settings and try again.";
-      }
-    });
-  });
-})();
 
 // Fictional term results shared by the student portal and administrator progress views.
 const DEMO_ACADEMICS = {
@@ -285,11 +155,15 @@ const DEMO_TEACHER_ASSIGNMENTS = [
     "Senior High School": ["SHS 1", "SHS 2", "SHS 3"]
   };
   const avatarClasses = ["", "avatar-gold", "avatar-green", "avatar-violet"];
+  const STUDENT_PREVIEW_LIMIT = 5;
+  const PROGRESS_CLASS_PREVIEW_LIMIT = 5;
+  const expandedProgressClasses = new Set();
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => Array.from(document.querySelectorAll(selector));
   const byId = (id) => document.getElementById(id);
   let students = [];
   let visibleStudents = [];
+  let showAllStudents = false;
   let selectedIds = new Set();
   let toastTimeout;
 
@@ -475,32 +349,57 @@ const DEMO_TEACHER_ASSIGNMENTS = [
         (CLASS_MAP[b.level] || []).indexOf(b.className);
       return classOrder || `${a.lastName} ${a.firstName}`.localeCompare(`${b.lastName} ${b.firstName}`);
     });
-    let previousClassKey = "";
-    studentList.innerHTML = filteredStudents.map(student => {
+    const studentsByClass = new Map();
+    filteredStudents.forEach(student => {
       const classKey = JSON.stringify([student.level, student.className]);
-      const classHeading = classKey !== previousClassKey
-        ? `<tr class="progress-results-group"><th colspan="6">${escapeHtml(student.level)} · ${escapeHtml(student.className)}</th></tr>`
-        : "";
-      previousClassKey = classKey;
-      const result = DEMO_ACADEMICS[student.id];
-      const hasResult = result && Number.isFinite(result.average);
-      const subjects = hasResult
-        ? `<details class="progress-subject-details"><summary>View ${result.subjects.length} subject results</summary><ul>${result.subjects.map(([subject, score]) =>
-          `<li><span>${escapeHtml(subject)}</span><strong>${escapeHtml(score)}%</strong></li>`
-        ).join("")}</ul><p>${escapeHtml(result.comment)}</p></details>`
-        : '<span class="progress-results-unavailable">No results recorded</span>';
-      return `${classHeading}<tr>
-        <td><strong>${escapeHtml(student.firstName)} ${escapeHtml(student.lastName)}</strong></td>
-        <td>${escapeHtml(student.id)}</td>
-        <td>${escapeHtml(student.className)}</td>
-        <td>${hasResult ? escapeHtml(result.term) : "—"}</td>
-        <td>${subjects}</td>
-        <td>${hasResult ? `<strong class="progress-results-average">${escapeHtml(result.average)}%</strong>` : "—"}</td>
-      </tr>`;
-    }).join("");
+      if (!studentsByClass.has(classKey)) studentsByClass.set(classKey, []);
+      studentsByClass.get(classKey).push(student);
+    });
+    const allClassesSelected = !progressClassFilter.value;
+    let rows = "";
+    studentsByClass.forEach((classStudents, classKey) => {
+      const [level, className] = JSON.parse(classKey);
+      const isExpanded = expandedProgressClasses.has(classKey);
+      const visibleStudents = allClassesSelected && !isExpanded
+        ? classStudents.slice(0, PROGRESS_CLASS_PREVIEW_LIMIT)
+        : classStudents;
+      rows += `<tr class="progress-results-group"><th colspan="6">${escapeHtml(level)} · ${escapeHtml(className)} <span>${classStudents.length} students</span></th></tr>`;
+      rows += visibleStudents.map(student => {
+        const result = DEMO_ACADEMICS[student.id];
+        const hasResult = result && Number.isFinite(result.average);
+        const subjects = hasResult
+          ? `<details class="progress-subject-details"><summary>View ${result.subjects.length} subject results</summary><ul>${result.subjects.map(([subject, score]) =>
+            `<li><span>${escapeHtml(subject)}</span><strong>${escapeHtml(score)}%</strong></li>`
+          ).join("")}</ul><p>${escapeHtml(result.comment)}</p></details>`
+          : '<span class="progress-results-unavailable">No results recorded</span>';
+        return `<tr>
+          <td><strong>${escapeHtml(student.firstName)} ${escapeHtml(student.lastName)}</strong></td>
+          <td>${escapeHtml(student.id)}</td>
+          <td>${escapeHtml(student.className)}</td>
+          <td>${hasResult ? escapeHtml(result.term) : "—"}</td>
+          <td>${subjects}</td>
+          <td>${hasResult ? `<strong class="progress-results-average">${escapeHtml(result.average)}%</strong>` : "—"}</td>
+        </tr>`;
+      }).join("");
+      if (allClassesSelected && classStudents.length > PROGRESS_CLASS_PREVIEW_LIMIT) {
+        rows += `<tr class="progress-results-view-all"><td colspan="6"><button type="button" class="progress-results-view-all-button" data-progress-class="${escapeHtml(classKey)}">${isExpanded ? "Show fewer" : `View all ${classStudents.length} students`}</button></td></tr>`;
+      }
+    });
+    studentList.innerHTML = rows;
+    for (const classKey of expandedProgressClasses) {
+      if (!studentsByClass.has(classKey)) expandedProgressClasses.delete(classKey);
+    }
     byId("progress-results-count").textContent = `${filteredStudents.length} active student${filteredStudents.length === 1 ? "" : "s"}`;
     byId("progress-results-empty").hidden = filteredStudents.length > 0;
     studentList.closest(".progress-results-table-wrap").hidden = filteredStudents.length === 0;
+    studentList.onclick = event => {
+      const button = event.target.closest("[data-progress-class]");
+      if (!button) return;
+      const classKey = button.dataset.progressClass;
+      if (expandedProgressClasses.has(classKey)) expandedProgressClasses.delete(classKey);
+      else expandedProgressClasses.add(classKey);
+      renderProgress();
+    };
 
     const teacherList = byId("teacher-progress-list");
     const teacherProgress = DEMO_TEACHER_ASSIGNMENTS.map(assignment => {
@@ -558,10 +457,13 @@ const DEMO_TEACHER_ASSIGNMENTS = [
 
   function renderTable() {
     visibleStudents = getFilteredStudents();
+    const displayedStudents = showAllStudents
+      ? visibleStudents
+      : visibleStudents.slice(0, STUDENT_PREVIEW_LIMIT);
     const tbody = byId("student-table-body");
     tbody.replaceChildren();
     selectedIds = new Set([...selectedIds].filter(id => visibleStudents.some(student => student.id === id)));
-    visibleStudents.forEach((student, index) => {
+    displayedStudents.forEach((student, index) => {
       const row = document.createElement("tr");
       const avatarClass = avatarClasses[index % avatarClasses.length];
       const statusClass = student.status === "Active" ? "status-active" : "status-inactive";
@@ -576,10 +478,14 @@ const DEMO_TEACHER_ASSIGNMENTS = [
         <td><div class="action-group"><button type="button" class="row-action edit-student" data-id="${escapeHtml(student.id)}" aria-label="Edit ${escapeHtml(student.firstName)} ${escapeHtml(student.lastName)}" title="Edit">✎</button><button type="button" class="row-action delete delete-student" data-id="${escapeHtml(student.id)}" aria-label="Delete ${escapeHtml(student.firstName)} ${escapeHtml(student.lastName)}" title="Delete">⌫</button></div></td>`;
       tbody.appendChild(row);
     });
-    byId("record-count").textContent = `Showing ${visibleStudents.length} of ${students.length} student${students.length === 1 ? "" : "s"}`;
+    byId("record-count").textContent = `Showing ${displayedStudents.length} of ${visibleStudents.length} student${visibleStudents.length === 1 ? "" : "s"}`;
     byId("empty-state").hidden = visibleStudents.length !== 0;
-    byId("select-all").checked = visibleStudents.length > 0 && visibleStudents.every(s => selectedIds.has(s.id));
-    byId("select-all").indeterminate = visibleStudents.some(s => selectedIds.has(s.id)) && !byId("select-all").checked;
+    byId("select-all").checked = displayedStudents.length > 0 && displayedStudents.every(s => selectedIds.has(s.id));
+    byId("select-all").indeterminate = displayedStudents.some(s => selectedIds.has(s.id)) && !byId("select-all").checked;
+    const viewAllButton = byId("view-all-students");
+    viewAllButton.hidden = visibleStudents.length <= STUDENT_PREVIEW_LIMIT;
+    viewAllButton.textContent = showAllStudents ? "Show Less" : "View All";
+    viewAllButton.setAttribute("aria-expanded", String(showAllStudents));
     byId("selection-summary").textContent = selectedIds.size ? `${selectedIds.size} student${selectedIds.size === 1 ? "" : "s"} selected` : "No students selected";
     byId("delete-selected").disabled = selectedIds.size === 0;
     renderStats();
@@ -758,12 +664,13 @@ const DEMO_TEACHER_ASSIGNMENTS = [
     ["student-search","level-filter","class-filter","status-filter"].forEach(id => {
       byId(id).addEventListener(id === "student-search" ? "input" : "change", () => {
         if (id === "level-filter") refreshFilters();
+        showAllStudents = false;
         renderTable();
       });
     });
     byId("progress-class-filter").addEventListener("change", renderProgress);
     byId("reset-filters").addEventListener("click", resetFilters);
-    ["add-student-top","add-student-panel","empty-add-student"].forEach(id => byId(id).addEventListener("click", () => openModal()));
+    ["add-student-top","empty-add-student"].forEach(id => byId(id).addEventListener("click", () => openModal()));
     byId("close-modal").addEventListener("click", closeModal);
     byId("cancel-modal").addEventListener("click", closeModal);
     byId("student-modal").addEventListener("click", event => {
@@ -795,9 +702,16 @@ const DEMO_TEACHER_ASSIGNMENTS = [
       renderTable();
     });
     byId("select-all").addEventListener("change", event => {
-      visibleStudents.forEach(student => {
+      const displayedStudents = showAllStudents
+        ? visibleStudents
+        : visibleStudents.slice(0, STUDENT_PREVIEW_LIMIT);
+      displayedStudents.forEach(student => {
         if (event.target.checked) selectedIds.add(student.id); else selectedIds.delete(student.id);
       });
+      renderTable();
+    });
+    byId("view-all-students").addEventListener("click", () => {
+      showAllStudents = !showAllStudents;
       renderTable();
     });
     byId("delete-selected").addEventListener("click", () => deleteStudents([...selectedIds]));

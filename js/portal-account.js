@@ -44,7 +44,10 @@ document.addEventListener("DOMContentLoaded", () => {
   async function loadStudentProfile() {
     const data = await apiRequest("api/student-profile.php");
     const profile = data.profile;
-    byId("student-welcome").textContent = `Welcome, ${profile.first_name}.`;
+    byId("student-welcome").dataset.greetingName = profile.first_name;
+    byId("student-welcome").textContent = window.adonaiGreeting
+      ? window.adonaiGreeting(profile.first_name)
+      : `Welcome, ${profile.first_name}.`;
     const details = byId("student-school-details");
     details.replaceChildren();
     addDetail(details, "Student ID", profile.student_id);
@@ -86,7 +89,9 @@ document.addEventListener("DOMContentLoaded", () => {
       return card;
     });
     children.replaceChildren(...cards);
-    byId("parent-welcome").textContent = data.children.length === 1 ? "Your child" : "Your children";
+    if (!window.adonaiGreeting) {
+      byId("parent-welcome").textContent = data.children.length === 1 ? "Your child" : "Your children";
+    }
   }
 
   async function showDashboard() {

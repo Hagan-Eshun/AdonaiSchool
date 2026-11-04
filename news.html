@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Read the latest news, notices and updates from Adonai International School.">
+  <title>News & Notices | Adonai International School</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="news.css">
+  <link rel="icon" href="images/Mlogo.jpg" type="image/x-icon">
+  <script src="js/app.js" defer></script>
+  <script src="js/announcements.js" defer></script>
+  <script src="js/news-page.js" defer></script>
+</head>
+<body class="news-page">
+  <div class="announcement-bar">
+    <div class="container announcement-inner">
+      <span>Updates and important dates from our school community.</span>
+      <a href="admissions.html">Explore admissions <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html" aria-label="Adonai International School home">
+        <span class="brand-mark">A<span>+</span></span>
+        <span class="brand-copy"><strong>ADONAI</strong><small>INTERNATIONAL SCHOOL</small></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="index.html#about">About us</a>
+        <a href="our-school.html">Our school</a>
+        <a href="admissions.html">Admissions</a>
+        <a class="active" href="news.html" aria-current="page">News & notices</a>
+      </nav>
+      <a class="button button-small header-portal" href="portal.html">School portal <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="news-hero">
+      <div class="container news-hero-content">
+        <div class="news-breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span> News & notices</div>
+        <div class="news-kicker"><span></span> FROM OUR SCHOOL COMMUNITY</div>
+        <h1>News & <span>notices.</span></h1>
+        <p>Stories, announcements and important updates from Adonai International School.</p>
+      </div>
+    </section>
+
+    <section class="news-section" aria-label="School calendar and news">
+      <div class="container news-layout">
+        <aside class="calendar-card" aria-labelledby="calendar-title">
+          <div class="calendar-heading">
+            <div class="calendar-icon" aria-hidden="true">▦</div>
+            <div><p class="news-label">KEEP UP TO DATE</p><h2 id="calendar-title">School calendar</h2></div>
+          </div>
+          <div class="calendar-now">
+            <span class="calendar-live-dot" aria-hidden="true"></span>
+            <div>
+              <p class="calendar-date" id="current-date"></p>
+              <time class="calendar-time" id="current-time"></time>
+              <span class="calendar-timezone">Your local time</span>
+            </div>
+          </div>
+          <div class="calendar-month-bar">
+            <h3 id="calendar-month" aria-live="polite"></h3>
+            <div class="calendar-navigation">
+              <button type="button" id="calendar-today" aria-label="Return to current month">Today</button>
+              <button type="button" id="calendar-previous" aria-label="Show previous month">‹</button>
+              <button type="button" id="calendar-next" aria-label="Show next month">›</button>
+            </div>
+          </div>
+          <div class="calendar-grid" id="calendar-grid" role="grid" aria-labelledby="calendar-month">
+            <span class="calendar-weekday" role="columnheader">Su</span><span class="calendar-weekday" role="columnheader">Mo</span><span class="calendar-weekday" role="columnheader">Tu</span><span class="calendar-weekday" role="columnheader">We</span><span class="calendar-weekday" role="columnheader">Th</span><span class="calendar-weekday" role="columnheader">Fr</span><span class="calendar-weekday" role="columnheader">Sa</span>
+          </div>
+          <p class="calendar-note">The current date is highlighted. Times are shown for your device's time zone.</p>
+        </aside>
+
+        <section class="news-feed" aria-labelledby="news-feed-title">
+          <div class="news-feed-heading">
+            <div>
+              <p class="news-label">WHAT'S HAPPENING</p>
+              <h2 id="news-feed-title">The latest from <span>Adonai.</span></h2>
+            </div>
+            <span class="news-feed-mark" aria-hidden="true">✦</span>
+          </div>
+          <div class="news-announcements" id="public-announcements" aria-live="polite">
+            <p class="announcement-empty">Loading news and notices…</p>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div class="footer-brand"><a class="brand brand-footer" href="index.html"><span class="brand-mark">A<span>+</span></span><span class="brand-copy"><strong>ADONAI</strong><small>INTERNATIONAL SCHOOL</small></span></a><p>Learning with purpose. Growing with confidence. Building a brighter future.</p></div>
+      <div><h4>Explore</h4><a href="index.html">Home</a><a href="our-school.html">Our school</a><a href="admissions.html">Admissions</a><a href="teacher-application.html">Apply for a job</a></div>
+      <div><h4>Quick links</h4><a href="portal.html">School portal</a><a href="news.html">News & notices</a><a href="admissions.html">Contact admissions</a></div>
+      <div><h4>Contact</h4><p class="footer-placeholder">Add the school's official address, phone number and email here.</p></div>
+    </div>
+    <div class="container footer-bottom"><span>© <span id="current-year"></span> Adonai International School. All rights reserved.</span><span>Designed for learning and community.</span></div>
+  </footer>
+</body>
+</html>
