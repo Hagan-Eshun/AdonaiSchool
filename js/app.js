@@ -234,9 +234,44 @@ const DEMO_TEACHER_ASSIGNMENTS = [
   }
 
   function renderStats() {
-    byId("stat-total").textContent = students.length;
-    byId("stat-active").textContent = students.filter(s => s.status === "Active").length;
-    byId("stat-inactive").textContent = students.filter(s => s.status === "Inactive").length;
+    const scopeSelect = byId("stat-scope-filter");
+    const previousScope = scopeSelect.value || "all";
+    scopeSelect.replaceChildren(new Option("All levels", "all"));
+    LEVELS.forEach((level, levelIndex) => {
+      const optionGroup = document.createElement("optgroup");
+      optionGroup.label = level;
+      const levelOption = new Option(`All ${level}`, `level-${levelIndex}`);
+      levelOption.dataset.level = level;
+      optionGroup.appendChild(levelOption);
+      const classes = [...new Set([
+        ...CLASS_MAP[level],
+        ...students.filter(student => student.level === level).map(student => student.className)
+      ])];
+      classes.forEach((className, classIndex) => {
+        const classOption = new Option(className, `class-${levelIndex}-${classIndex}`);
+        classOption.dataset.level = level;
+        classOption.dataset.className = className;
+        optionGroup.appendChild(classOption);
+      });
+      scopeSelect.appendChild(optionGroup);
+    });
+    scopeSelect.value = Array.from(scopeSelect.options).some(option => option.value === previousScope)
+      ? previousScope
+      : "all";
+    const selectedScope = scopeSelect.selectedOptions[0];
+    const scopedStudents = students.filter(student =>
+      (!selectedScope.dataset.level || student.level === selectedScope.dataset.level) &&
+      (!selectedScope.dataset.className || student.className === selectedScope.dataset.className)
+    );
+    byId("stat-total").textContent = scopedStudents.length;
+
+    const selectedStatus = byId("stat-status-filter").value;
+    byId("stat-status-title").textContent = `${selectedStatus} students`;
+    byId("stat-status").textContent = students.filter(student => student.status === selectedStatus).length;
+    const statusIcon = byId("stat-status-icon");
+    statusIcon.classList.toggle("green", selectedStatus === "Active");
+    statusIcon.classList.toggle("rose", selectedStatus === "Inactive");
+    statusIcon.textContent = selectedStatus === "Active" ? "✓" : "Ⅱ";
     byId("stat-levels").textContent = new Set(students.map(s => s.level)).size;
     byId("sidebar-student-count").textContent = students.length;
   }
@@ -661,6 +696,8 @@ const DEMO_TEACHER_ASSIGNMENTS = [
   }
 
   function bindEvents() {
+    byId("stat-scope-filter").addEventListener("change", renderStats);
+    byId("stat-status-filter").addEventListener("change", renderStats);
     ["student-search","level-filter","class-filter","status-filter"].forEach(id => {
       byId(id).addEventListener(id === "student-search" ? "input" : "change", () => {
         if (id === "level-filter") refreshFilters();
