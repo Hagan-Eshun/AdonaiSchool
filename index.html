@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="images/Mlogo.jpg" type="image/x-icon">
   <script src="js/app.js" defer></script>
+  <script src="js/gallery.js" defer></script>
 </head>
 <body>
   <div class="announcement-bar">
@@ -145,13 +146,29 @@
           <p>A glimpse of the learners, activities and place that make up the Adonai community.</p>
         </div>
         <div class="gallery-grid">
-          <figure class="gallery-card gallery-card-campus"><img src="images/sc2.jpg" alt="Adonai International School campus" loading="lazy"><figcaption>Our school</figcaption></figure>
-          <figure class="gallery-card"><img src="images/85fac843-bf4d-4033-b93b-de4f624cb71c.jpg" alt="A learner speaking during a school activity" loading="lazy"><figcaption>Learning together</figcaption></figure>
-          <figure class="gallery-card"><img src="images/c0e93afb-f3d6-48a0-927f-3034ae6bc289.jpg" alt="Adonai learners and staff at a school event" loading="lazy"><figcaption>Growing as a community</figcaption></figure>
+          <button class="gallery-card gallery-card-campus" type="button" aria-label="Open photo: Our school"><img src="images/sc2.jpg" alt="Adonai International School campus" loading="lazy"><span class="gallery-caption">Our school</span></button>
+          <button class="gallery-card" type="button" aria-label="Open photo: Learning together"><img src="images/85fac843-bf4d-4033-b93b-de4f624cb71c.jpg" alt="A learner speaking during a school activity" loading="lazy"><span class="gallery-caption">Learning together</span></button>
+          <button class="gallery-card" type="button" aria-label="Open photo: Growing as a community"><img src="images/c0e93afb-f3d6-48a0-927f-3034ae6bc289.jpg" alt="Adonai learners and staff at a school event" loading="lazy"><span class="gallery-caption">Growing as a community</span></button>
         </div>
         <a class="text-link" href="our-school.html">Learn more about our school <span>→</span></a>
       </div>
     </section>
+
+    <dialog class="gallery-lightbox" aria-label="School photo gallery">
+      <div class="gallery-lightbox-content">
+        <div class="gallery-lightbox-toolbar">
+          <p class="gallery-lightbox-count" aria-live="polite"></p>
+          <button class="gallery-lightbox-close" type="button" aria-label="Close photo gallery">×</button>
+        </div>
+        <div class="gallery-lightbox-view">
+          <button class="gallery-lightbox-arrow" type="button" data-gallery-previous aria-label="Previous photo">‹</button>
+          <img class="gallery-lightbox-image" alt="">
+          <button class="gallery-lightbox-arrow" type="button" data-gallery-next aria-label="Next photo">›</button>
+        </div>
+        <p class="gallery-lightbox-caption"></p>
+        <div class="gallery-lightbox-thumbnails" role="group" aria-label="Choose a photo"></div>
+      </div>
+    </dialog>
 
     <section class="cta-section">
       <div class="container cta-inner"><div><div class="eyebrow eyebrow-light">YOUR NEXT CHAPTER STARTS HERE</div><h2>Ready to discover the Adonai community?</h2><p>Take the first step and explore our admissions information.</p></div><div class="hero-actions"><a class="button button-light" href="admissions.html">Start your enquiry <span>→</span></a><a class="button button-light" href="teacher-application.html">Apply for a job <span>→</span></a></div></div>

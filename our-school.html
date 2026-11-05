@@ -6,7 +6,7 @@
   <title>Our School | Adonai International School</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css"><script src="js/app.js" defer></script>
+  <link rel="stylesheet" href="style.css"><script src="js/app.js" defer></script><script src="js/gallery.js" defer></script>
   <link rel="icon" href="images/Mlogo.jpg" type="image/x-icon">
 </head>
 <body>
@@ -48,15 +48,30 @@
           <p>Discover our campus, classroom moments and the learners who bring our school to life.</p>
         </div>
         <div class="gallery-grid">
-          <figure class="gallery-card gallery-card-campus"><img src="images/6eda4249-cc03-4b92-9908-5d4143f8d3be.jpg" alt="The Adonai International School campus" loading="lazy"><figcaption>Our campus</figcaption></figure>
-          <figure class="gallery-card"><img src="images/554c9e09-188e-4215-ae53-257b3a2f6418.jpg" alt="A learner working in the classroom" loading="lazy"><figcaption>Learning in the classroom</figcaption></figure>
-          <figure class="gallery-card"><img src="images/9fb594ab-5c48-4bbb-9e62-a380515172e2.jpg" alt="Learners gathered for a school community event" loading="lazy"><figcaption>Coming together</figcaption></figure>
-          <figure class="gallery-card"><img src="images/626a3888-615b-452c-9c9b-103a048dd962.jpg" alt="Learners taking part in an outdoor school activity" loading="lazy"><figcaption>Learning beyond the classroom</figcaption></figure>
-          <figure class="gallery-card"><img src="images/a476d902-05dc-4eb1-9c7d-ca9160ff9ea0.jpg" alt="Learners sharing a moment in class" loading="lazy"><figcaption>Growing together</figcaption></figure>
-          <figure class="gallery-card"><img src="images/85fac843-bf4d-4033-b93b-de4f624cb71c.jpg" alt="A learner speaking during a school activity" loading="lazy"><figcaption>Finding your voice</figcaption></figure>
+          <button class="gallery-card gallery-card-campus" type="button" aria-label="Open photo: Our campus"><img src="images/6eda4249-cc03-4b92-9908-5d4143f8d3be.jpg" alt="The Adonai International School campus" loading="lazy"><span class="gallery-caption">Our campus</span></button>
+          <button class="gallery-card" type="button" aria-label="Open photo: Learning in the classroom"><img src="images/554c9e09-188e-4215-ae53-257b3a2f6418.jpg" alt="A learner working in the classroom" loading="lazy"><span class="gallery-caption">Learning in the classroom</span></button>
+          <button class="gallery-card" type="button" aria-label="Open photo: Coming together"><img src="images/9fb594ab-5c48-4bbb-9e62-a380515172e2.jpg" alt="Learners gathered for a school community event" loading="lazy"><span class="gallery-caption">Coming together</span></button>
+          <button class="gallery-card" type="button" aria-label="Open photo: Learning beyond the classroom"><img src="images/626a3888-615b-452c-9c9b-103a048dd962.jpg" alt="Learners taking part in an outdoor school activity" loading="lazy"><span class="gallery-caption">Learning beyond the classroom</span></button>
+          <button class="gallery-card" type="button" aria-label="Open photo: Growing together"><img src="images/a476d902-05dc-4eb1-9c7d-ca9160ff9ea0.jpg" alt="Learners sharing a moment in class" loading="lazy"><span class="gallery-caption">Growing together</span></button>
+          <button class="gallery-card" type="button" aria-label="Open photo: Finding your voice"><img src="images/85fac843-bf4d-4033-b93b-de4f624cb71c.jpg" alt="A learner speaking during a school activity" loading="lazy"><span class="gallery-caption">Finding your voice</span></button>
         </div>
       </div>
     </section>
+    <dialog class="gallery-lightbox" aria-label="School photo gallery">
+      <div class="gallery-lightbox-content">
+        <div class="gallery-lightbox-toolbar">
+          <p class="gallery-lightbox-count" aria-live="polite"></p>
+          <button class="gallery-lightbox-close" type="button" aria-label="Close photo gallery">×</button>
+        </div>
+        <div class="gallery-lightbox-view">
+          <button class="gallery-lightbox-arrow" type="button" data-gallery-previous aria-label="Previous photo">‹</button>
+          <img class="gallery-lightbox-image" alt="">
+          <button class="gallery-lightbox-arrow" type="button" data-gallery-next aria-label="Next photo">›</button>
+        </div>
+        <p class="gallery-lightbox-caption"></p>
+        <div class="gallery-lightbox-thumbnails" role="group" aria-label="Choose a photo"></div>
+      </div>
+    </dialog>
     <section class="cta-section"><div class="container cta-inner"><div><div class="eyebrow eyebrow-light">TAKE THE NEXT STEP</div><h2>Start a conversation with our admissions team.</h2><p>Ask about current availability, requirements and the next steps.</p></div><a class="button button-light" href="admissions.html">Explore admissions <span>→</span></a></div></section>
   </main>
   <footer class="site-footer"><div class="container footer-bottom"><span>© <span id="current-year"></span> Adonai International School.</span><a href="index.html">Back to homepage ↑</a></div></footer>
