@@ -73,10 +73,9 @@
         </section>
 
         <section class="stat-cards" aria-label="School statistics">
-          <article class="stat-card"><div class="stat-top"><span>Total students</span><span class="stat-icon blue">♙</span></div><strong id="stat-total">0</strong><div class="stat-foot"><span class="stat-pill">All levels</span><span>Student records</span></div></article>
-          <article class="stat-card"><div class="stat-top"><span>Active students</span><span class="stat-icon green">✓</span></div><strong id="stat-active">0</strong><div class="stat-foot"><span class="stat-pill green-pill">Active</span><span>Current enrolment</span></div></article>
+          <article class="stat-card"><div class="stat-top"><span>Total students</span><span class="stat-icon blue">♙</span></div><strong id="stat-total">0</strong><div class="stat-foot"><label class="stat-select-label" for="stat-scope-filter">Show</label><select class="stat-select" id="stat-scope-filter" aria-label="Show total students by level or class"><option value="all">All levels</option></select></div></article>
+          <article class="stat-card"><div class="stat-top"><span id="stat-status-title">Active students</span><span class="stat-icon green" id="stat-status-icon">✓</span></div><strong id="stat-status">0</strong><div class="stat-foot"><label class="stat-select-label" for="stat-status-filter">Show</label><select class="stat-select" id="stat-status-filter" aria-label="Show active or inactive student total"><option value="Active">Active</option><option value="Inactive">Inactive</option></select><span>Student total</span></div></article>
           <article class="stat-card"><div class="stat-top"><span>School levels</span><span class="stat-icon gold">◇</span></div><strong id="stat-levels">4</strong><div class="stat-foot"><span class="stat-pill gold-pill">Multi-level</span><span>Configured categories</span></div></article>
-          <article class="stat-card"><div class="stat-top"><span>Inactive students</span><span class="stat-icon rose">Ⅱ</span></div><strong id="stat-inactive">0</strong><div class="stat-foot"><span class="stat-pill rose-pill">Inactive</span><span>Not currently active</span></div></article>
         </section>
 
         <section class="panel student-panel" id="students-section">
