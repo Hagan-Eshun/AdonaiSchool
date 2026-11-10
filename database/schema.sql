@@ -157,6 +157,7 @@ CREATE TABLE IF NOT EXISTS school_students (
   student_phone VARCHAR(25) NULL,
   home_address VARCHAR(500) NULL,
   dob DATE NULL,
+  gender VARCHAR(30) NULL,
   level VARCHAR(80) NOT NULL,
   class_name VARCHAR(80) NOT NULL,
   status ENUM('Active', 'Inactive') NOT NULL DEFAULT 'Active',
@@ -165,12 +166,41 @@ CREATE TABLE IF NOT EXISTS school_students (
   guardian_phone VARCHAR(25) NULL,
   student_email_consent TINYINT(1) NOT NULL DEFAULT 0,
   guardian_email_consent TINYINT(1) NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (student_id),
   KEY school_students_level_class_name (level, class_name, first_name, last_name),
   KEY school_students_guardian_email (guardian_email),
   KEY school_students_student_email (student_email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SET @adonai_sql = IF(
+NOT EXISTS(
+  SELECT 1 FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'school_students'
+    AND COLUMN_NAME = 'gender'
+),
+'ALTER TABLE school_students ADD COLUMN gender VARCHAR(30) NULL AFTER dob',
+'SELECT 1'
+);
+PREPARE adonai_statement FROM @adonai_sql;
+EXECUTE adonai_statement;
+DEALLOCATE PREPARE adonai_statement;
+
+SET @adonai_sql = IF(
+NOT EXISTS(
+  SELECT 1 FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'school_students'
+    AND COLUMN_NAME = 'created_at'
+),
+'ALTER TABLE school_students ADD COLUMN created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP AFTER guardian_email_consent',
+'SELECT 1'
+);
+PREPARE adonai_statement FROM @adonai_sql;
+EXECUTE adonai_statement;
+DEALLOCATE PREPARE adonai_statement;
 
 SET @adonai_sql = IF(
 EXISTS(
@@ -377,4 +407,23 @@ CREATE TABLE IF NOT EXISTS admission_enquiries (
   PRIMARY KEY (id),
   KEY admission_enquiries_guardian_email (guardian_email),
   KEY admission_enquiries_submitted_at (submitted_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS teacher_applications (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(254) NOT NULL,
+  phone VARCHAR(25) NOT NULL,
+  role VARCHAR(100) NOT NULL,
+  experience TEXT NOT NULL,
+  qualification TEXT NOT NULL,
+  message VARCHAR(1500) NULL,
+  consent TINYINT(1) NOT NULL,
+  status ENUM('Pending review', 'Under review', 'Shortlisted', 'Interview', 'Offer', 'Hired', 'Rejected', 'Declined')
+    NOT NULL DEFAULT 'Pending review',
+  submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY teacher_applications_status_submitted_at (status, submitted_at),
+  KEY teacher_applications_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

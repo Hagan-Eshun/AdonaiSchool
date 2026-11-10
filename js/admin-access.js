@@ -13,7 +13,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   try {
     const response = await fetch("api/status.php", {credentials:"same-origin"});
-    const status = await response.json();
+    let status;
+    try {
+      status = await response.json();
+    } catch (error) {
+      throw new Error("The administrator service returned an unreadable response. Open the site through its PHP server and try again.");
+    }
     if (!response.ok) throw new Error(status.error || "Administrator access could not be checked.");
     csrfToken = status.csrf;
     if (!status.authenticated) {

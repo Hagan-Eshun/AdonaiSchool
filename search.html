@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Search the Adonai International School website for school information, admissions, portals and news.">
+  <title>Search | Adonai International School</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="search.css">
+  <link rel="icon" href="images/Mlogo.jpg" type="image/x-icon">
+  <script src="js/site-search.js" defer></script>
+</head>
+<body class="search-page">
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html" aria-label="Adonai International School home">
+        <span class="brand-mark"><img src="images/logo.jpg" alt=""><span>+</span></span>
+        <span class="brand-copy"><strong>ADONAI</strong><small>INTERNATIONAL SCHOOL</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="our-school.html">Our school</a>
+        <a href="admissions.html">Admissions</a>
+        <a href="news.html">News & notices</a>
+      </nav>
+      <a class="site-search-button" href="search.html" aria-label="Search the website" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></a>
+      <a class="button button-small header-portal" href="portal.html">School portal <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main class="search-main">
+    <section class="container search-content">
+      <p class="eyebrow"><span class="eyebrow-dot"></span> FIND WHAT YOU NEED</p>
+      <h1>Search our <span>website.</span></h1>
+      <p class="search-intro">Find information across our school, admissions, careers, portals and news.</p>
+      <form class="site-search-form" id="site-search-form" role="search">
+        <label class="visually-hidden" for="site-search-input">Search the website</label>
+        <input id="site-search-input" type="search" name="q" placeholder="What are you looking for?" autocomplete="off" required>
+        <button class="button" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><span>Search</span></button>
+      </form>
+      <p class="search-status" id="site-search-status" role="status" aria-live="polite">Enter a word or phrase to search.</p>
+      <section class="search-results" id="site-search-results" aria-label="Search results"></section>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-bottom"><span>© <span id="current-year"></span> Adonai International School.</span><a href="index.html">Back to home ↑</a></div>
+  </footer>
+</body>
+</html>

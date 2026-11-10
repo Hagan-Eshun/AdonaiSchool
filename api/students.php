@@ -3,6 +3,31 @@
 declare(strict_types=1);
 
 require __DIR__ . '/common.php';
+
+$method = $_SERVER['REQUEST_METHOD'] ?? '';
+if ($method === 'GET') {
+    requireMethod('GET');
+    requireAcademicAdmin();
+    $statement = database()->query(
+        'SELECT student_id AS id, first_name AS firstName, last_name AS lastName,
+                dob, gender, level, class_name AS className, status,
+                guardian_name AS guardian, guardian_email AS email,
+                guardian_phone AS phone, student_email AS studentEmail,
+                student_phone AS studentPhone, home_address AS homeAddress,
+                student_email_consent AS studentEmailConsent,
+                guardian_email_consent AS parentEmailConsent,
+                created_at AS createdAt, updated_at AS updatedAt
+         FROM school_students ORDER BY last_name, first_name, student_id'
+    );
+    $students = $statement->fetchAll();
+    foreach ($students as &$record) {
+        $record['studentEmailConsent'] = (bool) $record['studentEmailConsent'];
+        $record['parentEmailConsent'] = (bool) $record['parentEmailConsent'];
+    }
+    unset($record);
+    jsonResponse(['students' => $students]);
+}
+
 requireMethod('POST');
 requireAcademicAdmin(true);
 
@@ -30,8 +55,19 @@ if (is_array($student)) {
     }
     $studentId = trim($student['id']);
     $name = trim($student['firstName'] . ' ' . $student['lastName']);
-    if ($studentId === '' || strlen($studentId) > 40 || strlen($name) > 120) {
+    if ($studentId === '' || strlen($studentId) > 40 || strlen($name) > 120 ||
+        !in_array($student['level'] ?? '', ['Early Years', 'Primary School', 'Junior High School', 'Senior High School'], true)) {
         jsonResponse(['error' => 'The student ID or name is invalid.'], 422);
+    }
+    $className = trim((string) ($student['className'] ?? ''));
+    $classes = [
+        'Early Years' => ['Nursery 1', 'Nursery 2', 'Kindergarten 1', 'Kindergarten 2'],
+        'Primary School' => ['Primary 1', 'Primary 2', 'Primary 3', 'Primary 4', 'Primary 5', 'Primary 6'],
+        'Junior High School' => ['JHS 1', 'JHS 2', 'JHS 3'],
+        'Senior High School' => ['SHS 1', 'SHS 2', 'SHS 3'],
+    ];
+    if (!in_array($className, $classes[$student['level']], true)) {
+        jsonResponse(['error' => 'Choose a class that belongs to the selected school level.'], 422);
     }
     $dob = trim((string) ($student['dob'] ?? ''));
     if ($dob !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $dob)) {
@@ -41,8 +77,15 @@ if (is_array($student)) {
     $studentEmail = strtolower(trim((string) ($student['studentEmail'] ?? '')));
     if ($guardianEmail !== '' && !validEmail($guardianEmail) ||
         $studentEmail !== '' && !validEmail($studentEmail) ||
-        strlen((string) ($student['homeAddress'] ?? '')) > 500) {
+        strlen((string) ($student['homeAddress'] ?? '')) > 500 ||
+        strlen((string) ($student['gender'] ?? '')) > 30 ||
+        strlen((string) ($student['studentPhone'] ?? '')) > 25 ||
+        strlen((string) ($student['phone'] ?? '')) > 25 ||
+        strlen((string) ($student['guardian'] ?? '')) > 120) {
         jsonResponse(['error' => 'A student or parent email or home address is invalid.'], 422);
+    }
+    if (!in_array($student['status'] ?? '', ['Active', 'Inactive'], true)) {
+        jsonResponse(['error' => 'Choose a valid student status.'], 422);
     }
     if (($student['status'] ?? '') === 'Active') {
         if (($student['studentEmailConsent'] ?? false) === true &&
@@ -95,14 +138,14 @@ try {
         }
         $saveStudent = $pdo->prepare(
             'INSERT INTO school_students
-             (student_id, first_name, last_name, student_email, student_phone, home_address, dob,
+             (student_id, first_name, last_name, student_email, student_phone, home_address, dob, gender,
               level, class_name, status, guardian_name, guardian_email, guardian_phone,
               student_email_consent, guardian_email_consent)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
              ON DUPLICATE KEY UPDATE
               first_name = VALUES(first_name), last_name = VALUES(last_name),
               student_email = VALUES(student_email), student_phone = VALUES(student_phone),
-              home_address = VALUES(home_address), dob = VALUES(dob), level = VALUES(level),
+              home_address = VALUES(home_address), dob = VALUES(dob), gender = VALUES(gender), level = VALUES(level),
               class_name = VALUES(class_name), status = VALUES(status), guardian_name = VALUES(guardian_name),
               guardian_email = VALUES(guardian_email), guardian_phone = VALUES(guardian_phone),
               student_email_consent = VALUES(student_email_consent),
@@ -116,9 +159,10 @@ try {
             trim((string) ($student['studentPhone'] ?? '')) ?: null,
             trim((string) ($student['homeAddress'] ?? '')) ?: null,
             $dob !== '' ? $dob : null,
+            trim((string) ($student['gender'] ?? '')) ?: null,
             trim((string) ($student['level'] ?? '')),
-            trim((string) ($student['className'] ?? '')),
-            ($student['status'] ?? '') === 'Inactive' ? 'Inactive' : 'Active',
+            $className,
+            $student['status'],
             trim((string) ($student['guardian'] ?? '')),
             $guardianEmail !== '' ? $guardianEmail : null,
             trim((string) ($student['phone'] ?? '')) ?: null,

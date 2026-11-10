@@ -7,11 +7,18 @@ requireMethod('POST');
 requireAcademicAdmin(true);
 
 $data = requestData();
-$name = trim((string) ($data['name'] ?? ''));
-$email = strtolower(trim((string) ($data['email'] ?? '')));
-if (strlen($name) < 2 || strlen($name) > 120 || !validEmail($email)) {
-    jsonResponse(['error' => 'The applicant name or email address is invalid.'], 422);
+$applicationId = is_string($data['application_id'] ?? null) ? $data['application_id'] : '';
+if (!preg_match('/^JOB-([0-9]{1,20})$/', $applicationId, $matches)) {
+    jsonResponse(['error' => 'Choose a valid teacher application.'], 422);
 }
+$application = database()->prepare('SELECT name, email FROM teacher_applications WHERE id = ? LIMIT 1');
+$application->execute([(int) $matches[1]]);
+$applicant = $application->fetch();
+if (!$applicant) {
+    jsonResponse(['error' => 'This teacher application no longer exists. Refresh and try again.'], 404);
+}
+$name = (string) $applicant['name'];
+$email = (string) $applicant['email'];
 
 global $config;
 $apiKey = (string) ($config['resend_api_key'] ?? '');

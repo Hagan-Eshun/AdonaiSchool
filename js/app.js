@@ -65,12 +65,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const teacherApplicationForm = document.getElementById("teacher-application-form");
   const teacherApplicationFeedback = document.getElementById("teacher-application-feedback");
   if (teacherApplicationForm && teacherApplicationFeedback) {
-    teacherApplicationForm.addEventListener("submit", event => {
+    teacherApplicationForm.addEventListener("submit", async event => {
       event.preventDefault();
       if (!teacherApplicationForm.reportValidity()) return;
       const formData = new FormData(teacherApplicationForm);
       const application = {
-        id: `JOB-${Date.now()}`,
         name: String(formData.get("name") || "").trim(),
         email: String(formData.get("email") || "").trim(),
         phone: String(formData.get("phone") || "").trim(),
@@ -78,22 +77,35 @@ document.addEventListener("DOMContentLoaded", () => {
         experience: String(formData.get("experience") || "").trim(),
         qualification: String(formData.get("qualification") || "").trim(),
         message: String(formData.get("message") || "").trim(),
-        status: "Pending review",
-        submittedAt: new Date().toISOString()
+        consent: formData.get("consent") === "on"
       };
+      const submit = teacherApplicationForm.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      teacherApplicationFeedback.textContent = "Submitting your application…";
+      teacherApplicationFeedback.classList.add("visible");
       try {
-        const key = "adonai_demo_teacher_applications_v1";
-        const records = JSON.parse(localStorage.getItem(key) || "[]");
-        if (!Array.isArray(records)) throw new Error("Saved teacher applications are not a list.");
-        records.push(application);
-        localStorage.setItem(key, JSON.stringify(records));
-        teacherApplicationFeedback.textContent = `Application saved in this browser. Reference: ${application.id}. It has not been sent to the school.`;
-        teacherApplicationFeedback.classList.add("visible");
+        const response = await fetch("api/teacher-applications.php", {
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify(application)
+        });
+        let result;
+        try {
+          result = await response.json();
+        } catch (error) {
+          throw new Error("The application service returned an unreadable response. Open the site through its PHP server and try again.");
+        }
+        if (!response.ok) throw new Error(result.error || "Your application could not be saved.");
+        teacherApplicationFeedback.textContent = `${result.message} Reference: ${result.reference}.`;
         teacherApplicationForm.reset();
       } catch (error) {
-        console.error("Could not save teacher application.", error);
-        teacherApplicationFeedback.textContent = "The browser could not save this application. Check browser storage settings and try again.";
+        console.error("Could not submit teacher application.", error);
+        teacherApplicationFeedback.textContent = error instanceof TypeError
+          ? "The application service is unavailable. Please try again later or contact the school office."
+          : error.message;
         teacherApplicationFeedback.classList.add("visible");
+      } finally {
+        submit.disabled = false;
       }
     });
   }
@@ -106,7 +118,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
       if (button.dataset.role === "Student / Parent") {
-        window.location.href = "student/portal.html";
+        window.location.href = "student-portal.html";
         return;
       }
       if (button.dataset.role === "Teacher") {
@@ -146,7 +158,6 @@ const DEMO_TEACHER_ASSIGNMENTS = [
 /* ===== Administrator dashboard behavior ===== */
 (() => {
   "use strict";
-  const STORAGE_KEY = "adonai_demo_students_v1";
   const LEVELS = ["Early Years", "Primary School", "Junior High School", "Senior High School"];
   const CLASS_MAP = {
     "Early Years": ["Nursery 1", "Nursery 2", "Kindergarten 1", "Kindergarten 2"],
@@ -166,6 +177,7 @@ const DEMO_TEACHER_ASSIGNMENTS = [
   let showAllStudents = false;
   let selectedIds = new Set();
   let toastTimeout;
+  let csrfToken = "";
 
   function makeDemoStudents() {
     return [
@@ -178,36 +190,35 @@ const DEMO_TEACHER_ASSIGNMENTS = [
     ];
   }
 
-  function loadStudents() {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored === null) {
-        students = makeDemoStudents();
-        saveStudents();
-        return;
-      }
-      const parsed = JSON.parse(stored);
-      students = Array.isArray(parsed) ? parsed.filter(isValidStudent) : makeDemoStudents();
-    } catch (error) {
-      students = makeDemoStudents();
-      showToast("Browser storage could not be read. Loaded temporary demo records.");
+  async function studentRequest(options = {}) {
+    const headers = new Headers(options.headers || {});
+    if (options.body) headers.set("Content-Type", "application/json");
+    if (csrfToken && options.method && options.method !== "GET") {
+      headers.set("X-CSRF-Token", csrfToken);
     }
+    const response = await fetch("api/students.php", {...options, headers, credentials:"same-origin"});
+    let data;
+    try {
+      data = await response.json();
+    } catch (error) {
+      throw new Error("The student service returned an unreadable response. Open the site through its PHP server and try again.");
+    }
+    if (!response.ok) throw new Error(data.error || "Student records could not be saved.");
+    return data;
+  }
+
+  async function loadStudents() {
+    const data = await studentRequest();
+    if (!Array.isArray(data.students) || !data.students.every(isValidStudent)) {
+      throw new Error("The student service returned an invalid student list.");
+    }
+    students = data.students;
   }
 
   function isValidStudent(student) {
     return student && typeof student.id === "string" &&
       typeof student.firstName === "string" && typeof student.lastName === "string" &&
       LEVELS.includes(student.level) && typeof student.className === "string";
-  }
-
-  function saveStudents() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
-      return true;
-    } catch (error) {
-      showToast("Could not save to browser storage. Your changes may not persist.");
-      return false;
-    }
   }
 
   function safeText(value) {
@@ -595,7 +606,7 @@ const DEMO_TEACHER_ASSIGNMENTS = [
     toastTimeout = window.setTimeout(() => toast.classList.remove("show"), 3500);
   }
 
-  function saveStudentFromForm(event) {
+  async function saveStudentFromForm(event) {
     event.preventDefault();
     const form = byId("student-form");
     if (!form.reportValidity()) return;
@@ -627,13 +638,19 @@ const DEMO_TEACHER_ASSIGNMENTS = [
       message.classList.add("visible");
       return;
     }
-    if (oldStudent) {
-      students = students.map(s => s.id === recordKey ? student : s);
-    } else {
-      students.push(student);
+    const saveButton = byId("save-student");
+    const message = byId("modal-feedback");
+    saveButton.disabled = true;
+    try {
+      await studentRequest({method:"POST", body:JSON.stringify({student})});
+      await loadStudents();
+    } catch (error) {
+      message.textContent = error.message;
+      message.classList.add("visible");
+      saveButton.disabled = false;
+      return;
     }
-    if (!saveStudents()) return;
-    window.dispatchEvent(new CustomEvent("adonai:student-record-updated", {detail:{student}}));
+    saveButton.disabled = false;
     selectedIds.delete(student.id);
     closeModal();
     refreshFilters();
@@ -641,17 +658,20 @@ const DEMO_TEACHER_ASSIGNMENTS = [
     showToast(oldStudent ? "Student record updated." : `Student registered with ID ${student.id}.`);
   }
 
-  function deleteStudents(ids) {
+  async function deleteStudents(ids) {
     const matches = students.filter(student => ids.includes(student.id));
     if (!matches.length) return;
     const label = matches.length === 1 ? `${matches[0].firstName} ${matches[0].lastName}` : `${matches.length} selected students`;
-    if (!window.confirm(`Delete ${label}? This cannot be undone in this browser.`)) return;
-    students = students.filter(student => !ids.includes(student.id));
-    ids.forEach(id => selectedIds.delete(id));
-    if (!saveStudents()) return;
-    window.dispatchEvent(new CustomEvent("adonai:student-records-deleted", {detail:{ids}}));
-    renderTable();
-    showToast(`${matches.length} student record${matches.length === 1 ? "" : "s"} deleted.`);
+    if (!window.confirm(`Delete ${label}? This cannot be undone.`)) return;
+    try {
+      await studentRequest({method:"POST", body:JSON.stringify({deleted_ids:ids})});
+      await loadStudents();
+      ids.forEach(id => selectedIds.delete(id));
+      renderTable();
+      showToast(`${matches.length} student record${matches.length === 1 ? "" : "s"} deleted.`);
+    } catch (error) {
+      showToast(error.message);
+    }
   }
 
   function csvCell(value) {
@@ -674,7 +694,7 @@ const DEMO_TEACHER_ASSIGNMENTS = [
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "adonai-student-records-demo.csv";
+    link.download = "adonai-student-records.csv";
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -777,11 +797,26 @@ const DEMO_TEACHER_ASSIGNMENTS = [
   function init() {
     if (!byId("student-table-body")) return;
     byId("current-year").textContent = new Date().getFullYear();
-    loadStudents();
     refreshClassOptions(byId("level-filter"), byId("class-filter"), true);
     refreshClassOptions(byId("student-level"), byId("student-class"));
     bindEvents();
     renderTable();
+    window.addEventListener("adonai:admin-session", async event => {
+      const session = event.detail || {};
+      csrfToken = session.csrf || "";
+      if (!session.authenticated || !["academic_admin", "super_admin"].includes(session.role)) {
+        students = [];
+        renderTable();
+        return;
+      }
+      try {
+        await loadStudents();
+        refreshFilters();
+        renderTable();
+      } catch (error) {
+        showToast(error.message);
+      }
+    });
   }
 
   document.addEventListener("DOMContentLoaded", init);

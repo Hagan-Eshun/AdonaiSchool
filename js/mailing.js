@@ -8,7 +8,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const byId = id => document.getElementById(id);
   const section = byId("mailing-section");
   if (!section) return;
-  const pendingStudentChangesKey = "adonai_pending_mailing_student_changes_v1";
   const loginRoles = ["academic_admin", "finance_admin", "super_admin"];
   const loginTabs = Array.from(document.querySelectorAll("[data-login-role]"));
   const loginForms = Array.from(document.querySelectorAll(".mailing-login-form"));
@@ -65,8 +64,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let csrfToken = "";
   let contacts = [];
-  let syncingStudents = false;
-  let studentSyncPromise = Promise.resolve(true);
 
   async function apiRequest(url, options = {}) {
     const headers = new Headers(options.headers || {});
@@ -169,83 +166,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function readPendingStudentChanges() {
-    const saved = localStorage.getItem(pendingStudentChangesKey);
-    if (saved === null) return {updatedIds:[], deletedIds:[]};
-    const pending = JSON.parse(saved);
-    if (!pending || !Array.isArray(pending.updatedIds) || !Array.isArray(pending.deletedIds)) {
-      throw new Error("Pending student email changes have an invalid format.");
-    }
-    return pending;
-  }
-
-  function queueStudentChanges(updatedIds = [], deletedIds = []) {
-    try {
-      const pending = readPendingStudentChanges();
-      const deleted = new Set([...pending.deletedIds, ...deletedIds]);
-      const updated = new Set([...pending.updatedIds, ...updatedIds]);
-      deleted.forEach(id => updated.delete(id));
-      updatedIds.forEach(id => deleted.delete(id));
-      localStorage.setItem(pendingStudentChangesKey, JSON.stringify({
-        updatedIds:Array.from(updated),
-        deletedIds:Array.from(deleted)
-      }));
-      if (!byId("mailing-workspace").hidden) {
-        studentSyncPromise = flushStudentContacts();
-        studentSyncPromise.then(loadContacts);
-      }
-    } catch (error) {
-      console.error("Could not queue student email changes.", error);
-      setFeedback("mailing-contact-feedback", `Student and parent email changes could not be queued: ${error.message}`, true);
-    }
-  }
-
-  async function flushStudentContacts() {
-    if (syncingStudents) return studentSyncPromise;
-    syncingStudents = true;
-    try {
-      const pending = readPendingStudentChanges();
-      if (!pending.updatedIds.length && !pending.deletedIds.length) return true;
-      const saved = localStorage.getItem("adonai_demo_students_v1");
-      const students = saved === null ? [] : JSON.parse(saved);
-      if (!Array.isArray(students)) throw new Error("The saved student list has an invalid format.");
-      const studentById = new Map(students.map(student => [student.id, student]));
-      const missingIds = pending.updatedIds.filter(id => !studentById.has(id));
-      const deletedIds = [...pending.deletedIds, ...missingIds];
-      if (deletedIds.length) {
-        await apiRequest("api/students.php", {
-          method:"POST",
-          body:JSON.stringify({deleted_ids:deletedIds})
-        });
-      }
-      const updatedIds = [];
-      for (const id of pending.updatedIds) {
-        const student = studentById.get(id);
-        if (!student) continue;
-        await apiRequest("api/students.php", {
-          method:"POST",
-          body:JSON.stringify({student})
-        });
-        updatedIds.push(id);
-      }
-      const remaining = readPendingStudentChanges();
-      const deletedSet = new Set(deletedIds);
-      const updatedSet = new Set(updatedIds);
-      const next = {
-        updatedIds:remaining.updatedIds.filter(id => !updatedSet.has(id) && !deletedSet.has(id)),
-        deletedIds:remaining.deletedIds.filter(id => !deletedSet.has(id))
-      };
-      localStorage.setItem(pendingStudentChangesKey, JSON.stringify(next));
-      return true;
-    } catch (error) {
-      console.error("Could not sync student and parent email contacts.", error);
-      setFeedback("mailing-contact-feedback", `Student and parent emails were not synced: ${error.message}`, true);
-      return false;
-    } finally {
-      syncingStudents = false;
-    }
-  }
-
   function resetContactForm() {
     byId("mailing-contact-form").reset();
     byId("mailing-contact-id").value = "";
@@ -290,8 +210,6 @@ document.addEventListener("DOMContentLoaded", () => {
         shell.hidden = false;
         accessPanel.hidden = true;
         setStatus("Secure mailing workspace ready.");
-        studentSyncPromise = flushStudentContacts();
-        await studentSyncPromise;
         await loadContacts();
       } else if (status.needs_setup) {
         shell.hidden = true;
@@ -444,19 +362,6 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   byId("mailing-compose-form").addEventListener("change", updateCounts);
   byId("mailing-compose-form").addEventListener("submit", sendMessage);
-  window.addEventListener("adonai:student-record-updated", event => {
-    const id = event.detail && event.detail.student && event.detail.student.id;
-    if (typeof id === "string") {
-      queueStudentChanges([id]);
-      if (!byId("mailing-workspace").hidden) studentSyncPromise = flushStudentContacts();
-    }
-  });
-  window.addEventListener("adonai:student-records-deleted", event => {
-    if (event.detail && Array.isArray(event.detail.ids)) {
-      queueStudentChanges([], event.detail.ids);
-      if (!byId("mailing-workspace").hidden) studentSyncPromise = flushStudentContacts();
-    }
-  });
   byId("mailing-logout").addEventListener("click", async () => {
     try {
       await apiRequest("api/admin.php", {

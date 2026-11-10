@@ -14,7 +14,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if (options.body) headers.set("Content-Type", "application/json");
     if (csrfToken && options.method && options.method !== "GET") headers.set("X-CSRF-Token", csrfToken);
     const response = await fetch(url, {...options, headers, credentials:"same-origin"});
-    const data = await response.json();
+    let data;
+    try {
+      data = await response.json();
+    } catch (error) {
+      throw new Error("The administrator service returned an unreadable response. Open the site through its PHP server and try again.");
+    }
     if (!response.ok) throw new Error(data.error || "Administrator accounts could not be loaded.");
     return data;
   }

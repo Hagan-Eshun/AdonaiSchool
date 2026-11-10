@@ -1,5 +1,4 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const storageKey = "adonai_demo_teacher_applications_v1";
   const statuses = ["Pending review", "Under review", "Shortlisted", "Interview", "Offer", "Hired", "Rejected", "Declined"];
   const stageLabels = {
     application: "Application",
@@ -9,6 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
     hired: "Hired",
     rejected: "Rejected"
   };
+  const roleNames = {academic_admin:"Academic Administrator", super_admin:"Super Administrator"};
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => (
     {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[character]
   ));
@@ -21,50 +21,56 @@ document.addEventListener("DOMContentLoaded", () => {
     if (status === "Rejected" || status === "Declined") return "rejected";
     return "";
   };
-  const isValidApplication = application => application && typeof application === "object" &&
-    ["id", "name", "email", "phone", "role", "experience", "qualification", "submittedAt"].every(key => typeof application[key] === "string") &&
-    (application.message === undefined || typeof application.message === "string");
   const list = document.getElementById("teacher-application-list");
   const feedback = document.getElementById("teacher-application-review-feedback");
   const invitePanel = document.getElementById("teacher-hire-invite");
-  const stageFilter = new URLSearchParams(window.location.search).get("stage") || "";
-  const activeStage = Object.hasOwn(stageLabels, stageFilter) ? stageFilter : "";
-  const sidebarToggle = document.getElementById("sidebar-toggle");
-  const sidebar = document.getElementById("sidebar");
+  const activeStage = new URLSearchParams(window.location.search).get("stage") || "";
+  const stageFilter = Object.hasOwn(stageLabels, activeStage) ? activeStage : "";
+  let csrfToken = "";
+  let applications = [];
 
-  function readApplications() {
-    const applications = JSON.parse(localStorage.getItem(storageKey) || "[]");
-    if (!Array.isArray(applications) || !applications.every(isValidApplication)) {
-      throw new Error("Saved teacher applications have an invalid format.");
+  async function apiRequest(url, options = {}) {
+    const headers = new Headers(options.headers || {});
+    if (options.body) headers.set("Content-Type", "application/json");
+    if (csrfToken && options.method && options.method !== "GET") {
+      headers.set("X-CSRF-Token", csrfToken);
     }
-    return applications;
+    const response = await fetch(url, {...options, headers, credentials:"same-origin"});
+    let data;
+    try {
+      data = await response.json();
+    } catch (error) {
+      throw new Error("The teacher application service returned an unreadable response. Open the site through its PHP server and try again.");
+    }
+    if (!response.ok) throw new Error(data.error || "The teacher application request failed.");
+    return data;
   }
 
-  function getCounts(applications) {
+  function getCounts(records) {
     const counts = {application:0, shortlist:0, interview:0, offer:0, hired:0, rejected:0};
-    applications.forEach(application => {
+    records.forEach(application => {
       const stage = stageForStatus(application.status);
       if (stage) counts[stage] += 1;
     });
     return counts;
   }
 
-  function renderSummary(applications) {
-    const counts = getCounts(applications);
+  function renderSummary(records) {
+    const counts = getCounts(records);
     const totalCount = document.getElementById("teacher-application-total");
-    if (totalCount) totalCount.textContent = String(applications.length);
+    if (totalCount) totalCount.textContent = String(records.length);
     const applicationsTotal = document.getElementById("applications-count-total");
-    if (applicationsTotal) applicationsTotal.textContent = String(applications.length);
+    if (applicationsTotal) applicationsTotal.textContent = String(records.length);
     const allCount = document.getElementById("applications-count-all");
-    if (allCount) allCount.textContent = String(applications.length);
+    if (allCount) allCount.textContent = String(records.length);
     Object.entries(counts).forEach(([stage, count]) => {
       const tabCount = document.getElementById(`applications-count-${stage}`);
       if (tabCount) tabCount.textContent = String(count);
     });
     const hiredRate = document.getElementById("applications-hired-rate");
     const rejectedRate = document.getElementById("applications-rejected-rate");
-    if (hiredRate) hiredRate.textContent = `${applications.length ? (counts.hired / applications.length * 100).toFixed(1) : "0.0"}%`;
-    if (rejectedRate) rejectedRate.textContent = `${applications.length ? (counts.rejected / applications.length * 100).toFixed(1) : "0.0"}%`;
+    if (hiredRate) hiredRate.textContent = `${records.length ? (counts.hired / records.length * 100).toFixed(1) : "0.0"}%`;
+    if (rejectedRate) rejectedRate.textContent = `${records.length ? (counts.rejected / records.length * 100).toFixed(1) : "0.0"}%`;
   }
 
   function applicationCard(application) {
@@ -86,30 +92,49 @@ document.addEventListener("DOMContentLoaded", () => {
     </article>`;
   }
 
+  function renderDetails() {
+    renderSummary(applications);
+    if (!list) return;
+    invitePanel.hidden = true;
+    const visibleApplications = stageFilter
+      ? applications.filter(application => stageForStatus(application.status) === stageFilter)
+      : applications;
+    feedback.textContent = applications.length
+      ? `${stageFilter === "application"
+        ? `${visibleApplications.length} pending application${visibleApplications.length === 1 ? "" : "s"}`
+        : `${visibleApplications.length}${stageFilter ? ` ${stageLabels[stageFilter].toLowerCase()}` : ""} applicant${visibleApplications.length === 1 ? "" : "s"}`} · ${applications.length} total applications`
+      : "No teacher applications have been submitted.";
+    list.innerHTML = visibleApplications.length
+      ? visibleApplications.map(applicationCard).join("")
+      : `<p class="application-empty-state">${stageFilter
+        ? stageFilter === "application"
+          ? "No applications awaiting review are available."
+          : `No ${stageLabels[stageFilter].toLowerCase()} applicants are available.`
+        : "Submitted applications will appear here for review."}</p>`;
+  }
+
+  async function loadApplications() {
+    const data = await apiRequest("api/teacher-applications.php");
+    if (!Array.isArray(data.applications)) throw new Error("The teacher application service returned an invalid list.");
+    applications = data.applications;
+    renderDetails();
+  }
+
   async function provisionTeacherAccess(application) {
-    const statusResponse = await fetch("api/status.php", {credentials:"same-origin"});
-    let status;
-    try {
-      status = await statusResponse.json();
-    } catch (error) {
-      throw new Error("The administrator service returned an unreadable response.");
-    }
-    if (!statusResponse.ok) throw new Error(status.error || "The administrator service is unavailable.");
-    if (!status.authenticated) throw new Error("Sign in as an administrator on the dashboard before hiring a teacher.");
-    const response = await fetch("api/teacher-hire-invite.php", {
+    const result = await apiRequest("api/teacher-hire-invite.php", {
       method:"POST",
-      credentials:"same-origin",
-      headers:{"Content-Type":"application/json","X-CSRF-Token":status.csrf},
-      body:JSON.stringify({name:application.name,email:application.email})
+      body:JSON.stringify({application_id:application.id})
     });
-    let result;
-    try {
-      result = await response.json();
-    } catch (error) {
-      throw new Error("The teacher access service returned an unreadable response.");
-    }
-    if (!response.ok) throw new Error(result.error || "Teacher portal access could not be provisioned.");
     return result;
+  }
+
+  async function saveStatus(application, status) {
+    await apiRequest("api/teacher-applications.php", {
+      method:"PATCH",
+      body:JSON.stringify({id:application.id, status})
+    });
+    application.status = status;
+    renderDetails();
   }
 
   function showInviteResult(result) {
@@ -123,114 +148,95 @@ document.addEventListener("DOMContentLoaded", () => {
     invitePanel.scrollIntoView({behavior:"smooth", block:"nearest"});
   }
 
-  async function handleHire(applications, application, previousStatus, select) {
-    select.disabled = true;
-    feedback.textContent = "Preparing teacher access and sending the email…";
-    try {
-      const result = await provisionTeacherAccess(application);
-      application.status = "Hired";
-      let saved = true;
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(applications));
-      } catch (error) {
-        saved = false;
-        console.error("Could not save hired application status.", error);
-      }
-      if (saved) renderDetails();
-      else select.value = "Hired";
-      showInviteResult(result);
-      feedback.textContent = saved
-        ? "The applicant is marked Hired."
-        : "Portal access was provisioned, but the hired status could not be saved in this browser.";
-    } catch (error) {
-      console.error("Could not provision hired teacher access.", error);
-      select.value = previousStatus;
-      select.disabled = false;
-      feedback.textContent = error.message;
-    }
-  }
-
-  function renderDetails() {
-    let applications;
-    try {
-      applications = readApplications();
-    } catch (error) {
-      console.error("Could not load teacher applications.", error);
-      feedback.textContent = "Teacher applications could not be loaded from this browser.";
-      list.replaceChildren();
+  async function handleStatusChange(select) {
+    const application = applications.find(record => record.id === select.dataset.id);
+    if (!application) {
+      feedback.textContent = "This application could not be found. Refresh and try again.";
       return;
     }
-
-    renderSummary(applications);
-    invitePanel.hidden = true;
-    const visibleApplications = activeStage
-      ? applications.filter(application => stageForStatus(application.status) === activeStage)
-      : applications;
-    feedback.textContent = applications.length
-      ? `${activeStage === "application"
-        ? `${visibleApplications.length} pending application${visibleApplications.length === 1 ? "" : "s"}`
-        : `${visibleApplications.length}${activeStage ? ` ${stageLabels[activeStage].toLowerCase()}` : ""} applicant${visibleApplications.length === 1 ? "" : "s"}`} · ${applications.length} total applications`
-      : "No teacher applications have been submitted in this browser.";
-    list.innerHTML = visibleApplications.length
-      ? visibleApplications.map(applicationCard).join("")
-      : `<p class="application-empty-state">${activeStage
-        ? activeStage === "application"
-          ? "No applications awaiting review are available."
-          : `No ${stageLabels[activeStage].toLowerCase()} applicants are available.`
-        : "Submitted applications will appear here for review."}</p>`;
+    const previousStatus = application.status || "Pending review";
+    const nextStatus = select.value;
+    select.disabled = true;
+    try {
+      let inviteResult = null;
+      if (nextStatus === "Hired" && previousStatus !== "Hired") {
+        feedback.textContent = "Preparing teacher access and sending the email…";
+        inviteResult = await provisionTeacherAccess(application);
+      }
+      await saveStatus(application, nextStatus);
+      if (inviteResult) showInviteResult(inviteResult);
+      feedback.textContent = nextStatus === "Hired"
+        ? "The applicant is marked Hired."
+        : "Application status updated.";
+    } catch (error) {
+      console.error("Could not update teacher application status.", error);
+      select.value = previousStatus;
+      feedback.textContent = error.message;
+    } finally {
+      select.disabled = false;
+    }
   }
 
-  if (sidebarToggle && sidebar) {
-    sidebarToggle.addEventListener("click", () => {
-      const isOpen = sidebar.classList.toggle("open");
-      sidebarToggle.setAttribute("aria-expanded", String(isOpen));
+  async function initialize() {
+    try {
+      const session = await apiRequest("api/status.php");
+      csrfToken = session.csrf;
+      if (!session.authenticated) {
+        if (list) window.location.replace("dashboard.html");
+        return;
+      }
+      if (!["academic_admin", "super_admin"].includes(session.role)) {
+        if (list) window.location.replace("finance-dashboard.html");
+        return;
+      }
+      if (feedback) {
+        feedback.textContent = `Signed in as ${session.email} · ${roleNames[session.role]}.`;
+      }
+      await loadApplications();
+    } catch (error) {
+      console.error("Could not load teacher applications.", error);
+      if (feedback) feedback.textContent = error.message;
+    }
+  }
+
+  if (!list) {
+    window.addEventListener("adonai:admin-session", event => {
+      const session = event.detail;
+      if (!session || !session.authenticated || !["academic_admin", "super_admin"].includes(session.role)) return;
+      csrfToken = session.csrf;
+      loadApplications().catch(error => {
+        console.error("Could not load teacher application summary.", error);
+      });
     });
   }
 
   if (list && feedback) {
     const title = document.getElementById("applications-title");
     const stageDescription = document.getElementById("applications-description");
-    const label = activeStage ? stageLabels[activeStage] : "All applications";
-    if (title) title.textContent = activeStage
-      ? activeStage === "application" ? "Pending applications" : `${label} applicants`
+    const label = stageFilter ? stageLabels[stageFilter] : "All applications";
+    if (title) title.textContent = stageFilter
+      ? stageFilter === "application" ? "Pending applications" : `${label} applicants`
       : label;
     if (stageDescription) {
-      stageDescription.textContent = activeStage
-        ? activeStage === "application"
+      stageDescription.textContent = stageFilter
+        ? stageFilter === "application"
           ? "Review applicant details and update the status for applications awaiting review."
           : `Review applicant details and update the status for candidates in ${label.toLowerCase()}.`
         : "Review applicant details and update each candidate's status.";
     }
     document.querySelectorAll("[data-application-stage-filter]").forEach(link => {
-      if (link.dataset.applicationStageFilter === activeStage) link.setAttribute("aria-current", "page");
+      if (link.dataset.applicationStageFilter === stageFilter) link.setAttribute("aria-current", "page");
     });
-    renderDetails();
     list.addEventListener("change", event => {
       if (!(event.target instanceof Element)) return;
       const select = event.target.closest("[data-application-status]");
-      if (!select || !statuses.includes(select.value)) return;
-      try {
-        const applications = readApplications();
-        const application = applications.find(record => record.id === select.dataset.id);
-        if (!application) throw new Error("The selected application was not found.");
-        const previousStatus = application.status || "Pending review";
-        if (select.value === "Hired" && previousStatus !== "Hired") {
-          handleHire(applications, application, previousStatus, select);
-          return;
-        }
-        application.status = select.value;
-        localStorage.setItem(storageKey, JSON.stringify(applications));
-        renderDetails();
-      } catch (error) {
-        console.error("Could not update teacher application status.", error);
-        feedback.textContent = "The review status could not be saved. Check browser storage settings and try again.";
-      }
+      if (select && statuses.includes(select.value)) handleStatusChange(select);
     });
     list.addEventListener("click", async event => {
       if (!(event.target instanceof Element)) return;
       const button = event.target.closest("[data-teacher-invite]");
       if (!button) return;
-      const application = readApplications().find(record => record.id === button.dataset.id);
+      const application = applications.find(record => record.id === button.dataset.id);
       if (!application || application.status !== "Hired") return;
       button.disabled = true;
       try {
@@ -242,11 +248,7 @@ document.addEventListener("DOMContentLoaded", () => {
         button.disabled = false;
       }
     });
-  } else {
-    try {
-      renderSummary(readApplications());
-    } catch (error) {
-      console.error("Could not load teacher application summaries.", error);
-    }
   }
+
+  initialize();
 });
