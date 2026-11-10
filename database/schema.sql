@@ -427,3 +427,4 @@ CREATE TABLE IF NOT EXISTS teacher_applications (
   KEY teacher_applications_status_submitted_at (status, submitted_at),
   KEY teacher_applications_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
