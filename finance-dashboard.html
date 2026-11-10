@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="School finance dashboard for Adonai International School.">
+  <title>Finance Dashboard | Adonai International School</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin-progress.css">
+  <link rel="stylesheet" href="admin-roles.css">
+  <script src="js/admin-access.js" defer></script>
+  <script src="js/finance.js" defer></script>
+</head>
+<body class="admin-body" data-admin-page="finance">
+  <main class="role-dashboard">
+    <header class="role-header">
+      <a class="brand" href="index.html"><span class="brand-mark">A<span>+</span></span><span class="brand-copy"><strong>ADONAI</strong><small>INTERNATIONAL SCHOOL</small></span></a>
+      <div><span class="role-label">FINANCE WORKSPACE</span><h1>Finance dashboard</h1><p>Manage student fees, payments, other income and expenses.</p></div>
+      <button class="button button-outline" id="admin-logout" type="button">Sign out</button>
+    </header>
+    <nav class="role-nav" aria-label="Administrator pages">
+      <a href="finance-dashboard.html" aria-current="page">Finance</a>
+      <a href="dashboard.html?view=academic" data-super-only>Academic administration</a>
+      <a href="super-admin-dashboard.html" data-super-only>Super administrator</a>
+    </nav>
+    <p class="role-feedback" id="finance-feedback" role="status" aria-live="polite">Checking administrator access…</p>
+    <section id="finance-content" hidden>
+      <div class="finance-summary" aria-label="Financial summary">
+        <article><span>Fees recorded</span><strong id="finance-total-fees">0.00</strong></article>
+        <article><span>Payments received</span><strong id="finance-total-payments">0.00</strong></article>
+        <article><span>Outstanding balance</span><strong id="finance-total-balance">0.00</strong></article>
+        <article><span>Other income</span><strong id="finance-total-income">0.00</strong></article>
+        <article><span>Expenses</span><strong id="finance-total-expenses">0.00</strong></article>
+      </div>
+      <section class="role-panel">
+        <div class="role-panel-heading"><h2>Record a transaction</h2><p>Check the details before saving. Entries are retained in the ledger. Use the same school currency consistently.</p></div>
+        <form id="finance-record-form" class="role-form">
+          <label for="finance-record-type">Transaction type</label>
+          <select id="finance-record-type" name="record_type" required>
+            <option value="fee">Student fee</option><option value="payment">Student payment</option>
+            <option value="income">Other income</option><option value="expense">Expense</option>
+          </select>
+          <div id="finance-student-field"><label for="finance-student-id">Student</label><select id="finance-student-id" name="student_id"><option value="">Select a student</option></select></div>
+          <label for="finance-description">Description</label><input id="finance-description" name="description" maxlength="500" required>
+          <label for="finance-amount">Amount (school currency)</label><input id="finance-amount" name="amount" type="number" min="0.01" max="9999999999.99" step="0.01" required>
+          <label for="finance-record-date">Date</label><input id="finance-record-date" name="record_date" type="date" required>
+          <button class="button" type="submit">Save transaction</button>
+        </form>
+      </section>
+      <section class="role-panel">
+        <div class="role-panel-heading"><h2>Recent transactions</h2><p>Showing up to 500 most recent records.</p></div>
+        <div class="role-table-wrap"><table class="role-table"><thead><tr><th>Date</th><th>Type</th><th>Student</th><th>Description</th><th>Amount</th><th>Recorded by</th></tr></thead><tbody id="finance-records"></tbody></table></div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

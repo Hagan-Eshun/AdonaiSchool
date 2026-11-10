@@ -26,23 +26,22 @@
       <section class="account-panel" id="account-access">
         <div class="account-forms">
           <form class="account-form" id="portal-login-form">
-            <h3>Student sign in</h3><p>Use the email and password you set up with your school invitation.</p>
+            <h3>Student sign in</h3><p>For students who have already set up an account, use your registered email and password.</p>
             <label for="portal-login-email">Student email</label><input id="portal-login-email" name="email" type="email" maxlength="254" autocomplete="username" required>
             <label for="portal-login-password">Password</label><input id="portal-login-password" name="password" type="password" autocomplete="current-password" required>
             <button class="button" type="submit">Sign in <span>→</span></button>
           </form>
           <form class="account-form" id="portal-activate-form">
-            <h3>Activate student access</h3><p>Enter the one-time access code provided privately by the school. Codes expire after 48 hours.</p>
+            <h3>First time signing in?</h3><p>Set up your password using the student ID and email registered with the school. No access code is needed.</p>
             <label for="portal-student-id">Student ID</label><input id="portal-student-id" name="student_id" maxlength="40" autocomplete="off" required>
             <label for="portal-activate-email">Registered student email</label><input id="portal-activate-email" name="email" type="email" maxlength="254" autocomplete="email" required>
-            <label for="portal-invite-code">One-time access code</label><input id="portal-invite-code" name="invite_code" type="password" minlength="64" maxlength="64" autocomplete="off" required>
             <label for="portal-activate-password">Create password</label><input id="portal-activate-password" name="password" type="password" minlength="12" maxlength="200" autocomplete="new-password" required>
-            <button class="button" type="submit">Activate account</button>
+            <button class="button" type="submit">Set up account</button>
           </form>
         </div>
         <button class="button button-outline" id="portal-access-sign-out" type="button" hidden>Sign out of the other portal</button>
         <p class="account-feedback" id="portal-feedback" role="status" aria-live="polite"></p>
-        <p class="form-footnote">For your safety, never share your password or one-time access code. Contact the school office if you need help.</p>
+        <p class="form-footnote">Only students with an active school record and a registered student email can set up an account. Contact the school office if your details need updating.</p>
       </section>
       <section class="account-dashboard" id="portal-dashboard" hidden>
         <div class="account-dashboard-heading"><div><div class="eyebrow">MY SCHOOL PROFILE</div><h2 id="student-welcome" data-time-greeting>Good day.</h2><p>Update your contact details. Your name, class and school records can only be changed by school staff.</p></div><button class="button button-outline" id="portal-sign-out" type="button">Sign out</button></div>

@@ -2,10 +2,25 @@ CREATE TABLE IF NOT EXISTS mailing_admins (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   email VARCHAR(254) NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
+  role ENUM('academic_admin', 'finance_admin', 'super_admin') NOT NULL DEFAULT 'super_admin',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY mailing_admins_email_unique (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SET @adonai_sql = IF(
+NOT EXISTS(
+  SELECT 1 FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'mailing_admins'
+    AND COLUMN_NAME = 'role'
+),
+'ALTER TABLE mailing_admins ADD COLUMN role ENUM(''academic_admin'', ''finance_admin'', ''super_admin'') NOT NULL DEFAULT ''super_admin'' AFTER password_hash',
+'SELECT 1'
+);
+PREPARE adonai_statement FROM @adonai_sql;
+EXECUTE adonai_statement;
+DEALLOCATE PREPARE adonai_statement;
 
 CREATE TABLE IF NOT EXISTS public_announcements (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -185,6 +200,24 @@ NOT EXISTS(
 PREPARE adonai_statement FROM @adonai_sql;
 EXECUTE adonai_statement;
 DEALLOCATE PREPARE adonai_statement;
+
+CREATE TABLE IF NOT EXISTS school_finance_records (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  record_type ENUM('fee', 'payment', 'income', 'expense') NOT NULL,
+  student_id VARCHAR(40) NULL,
+  description VARCHAR(500) NOT NULL,
+  amount DECIMAL(12,2) UNSIGNED NOT NULL,
+  record_date DATE NOT NULL,
+  admin_id BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY school_finance_records_type_date (record_type, record_date, id),
+  KEY school_finance_records_student (student_id, record_type, record_date),
+  CONSTRAINT school_finance_records_student_fk
+    FOREIGN KEY (student_id) REFERENCES school_students (student_id) ON DELETE SET NULL,
+  CONSTRAINT school_finance_records_admin_fk
+    FOREIGN KEY (admin_id) REFERENCES mailing_admins (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS portal_parents (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,

@@ -9,6 +9,59 @@ document.addEventListener("DOMContentLoaded", () => {
   const section = byId("mailing-section");
   if (!section) return;
   const pendingStudentChangesKey = "adonai_pending_mailing_student_changes_v1";
+  const loginRoles = ["academic_admin", "finance_admin", "super_admin"];
+  const loginTabs = Array.from(document.querySelectorAll("[data-login-role]"));
+  const loginForms = Array.from(document.querySelectorAll(".mailing-login-form"));
+  const roleSlider = byId("admin-role-slider");
+  const loginOptions = byId("mailing-login-options");
+  const roleToggle = byId("admin-role-toggle");
+
+  function selectLoginRole(role, updateHistory = false) {
+    const roleIndex = loginRoles.indexOf(role);
+    if (roleIndex < 0) role = loginRoles[0];
+    const selectedIndex = loginRoles.indexOf(role);
+    loginTabs.forEach(tab => {
+      const selected = tab.dataset.loginRole === role;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    });
+    loginForms.forEach(form => {
+      form.hidden = form.dataset.adminRole !== role;
+    });
+    roleSlider.style.transform = `translateY(${selectedIndex * 100}%)`;
+    if (updateHistory) {
+      const params = new URLSearchParams(window.location.search);
+      params.set("login", role);
+      window.history.pushState({loginRole:role}, "", `${window.location.pathname}?${params}`);
+    }
+  }
+
+  roleToggle.addEventListener("click", () => {
+    const collapsed = loginOptions.classList.toggle("is-collapsed");
+    roleToggle.setAttribute("aria-expanded", String(!collapsed));
+    roleToggle.setAttribute("aria-label", collapsed ? "Expand role bar" : "Collapse role bar");
+    roleToggle.textContent = collapsed ? "›" : "‹";
+  });
+
+  selectLoginRole(new URLSearchParams(window.location.search).get("login"));
+  loginTabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => selectLoginRole(tab.dataset.loginRole, true));
+    tab.addEventListener("keydown", event => {
+      let nextIndex = index;
+      if (event.key === "ArrowDown") nextIndex = (index + 1) % loginTabs.length;
+      else if (event.key === "ArrowUp") nextIndex = (index - 1 + loginTabs.length) % loginTabs.length;
+      else if (event.key === "Home") nextIndex = 0;
+      else if (event.key === "End") nextIndex = loginTabs.length - 1;
+      else return;
+      event.preventDefault();
+      const nextTab = loginTabs[nextIndex];
+      selectLoginRole(nextTab.dataset.loginRole, true);
+      nextTab.focus();
+    });
+  });
+  window.addEventListener("popstate", () => {
+    selectLoginRole(new URLSearchParams(window.location.search).get("login"));
+  });
 
   let csrfToken = "";
   let contacts = [];
@@ -193,55 +246,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  async function createPortalInvite(event) {
-    const button = event.target.closest("[data-portal-invite]");
-    if (!button) return;
-    const studentId = document.getElementById("student-record-key").value;
-    if (!studentId) {
-      setFeedback("mailing-contact-feedback", "Save the student record before issuing portal access.", true);
-      return;
-    }
-    const studentSynced = await studentSyncPromise;
-    if (!studentSynced) {
-      setFeedback("mailing-contact-feedback", "The student record did not sync to the school database. Resolve the sync error before issuing access.", true);
-      return;
-    }
-
-    button.disabled = true;
-    const result = document.getElementById("portal-invite-result");
-    result.hidden = true;
-    try {
-      const invite = await apiRequest("api/portal-invites.php", {
-        method:"POST",
-        body:JSON.stringify({student_id:studentId, role:button.dataset.portalInvite})
-      });
-      result.replaceChildren();
-      const detail = document.createElement("span");
-      detail.textContent = `Share this ${invite.role} activation code with ${invite.email} privately. It expires in ${invite.expires_in_hours} hours. `;
-      const code = document.createElement("code");
-      code.textContent = invite.invite_code;
-      const copy = document.createElement("button");
-      copy.type = "button";
-      copy.className = "button button-outline button-small";
-      copy.textContent = "Copy code";
-      copy.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(invite.invite_code);
-          copy.textContent = "Copied";
-        } catch (error) {
-          console.error("Could not copy portal activation code.", error);
-          setFeedback("mailing-contact-feedback", "Clipboard access was denied. Select and copy the code manually.", true);
-        }
-      });
-      result.append(detail, code, copy);
-      result.hidden = false;
-    } catch (error) {
-      setFeedback("mailing-contact-feedback", error.message, true);
-    } finally {
-      button.disabled = false;
-    }
-  }
-
   function resetContactForm() {
     byId("mailing-contact-form").reset();
     byId("mailing-contact-id").value = "";
@@ -254,25 +258,56 @@ document.addEventListener("DOMContentLoaded", () => {
       const status = await apiRequest("api/status.php");
       csrfToken = status.csrf;
       window.dispatchEvent(new CustomEvent("adonai:admin-session", {detail:status}));
+      const roleNames = {
+        academic_admin:"Academic Administrator",
+        finance_admin:"Finance Administrator",
+        super_admin:"Super Administrator"
+      };
+      if (status.authenticated) {
+        document.querySelectorAll("[data-super-only]").forEach(link => {
+          link.hidden = status.role !== "super_admin";
+        });
+        const account = document.querySelector(".sidebar-user");
+        account.querySelector("strong").textContent = status.email;
+        account.querySelector("small").textContent = roleNames[status.role] || "Administrator";
+      }
+      const shell = document.querySelector(".admin-shell");
+      const accessPanel = byId("admin-access-panel");
       byId("mailing-setup-form").hidden = !status.needs_setup || status.authenticated;
-      byId("mailing-login-form").hidden = status.needs_setup || status.authenticated;
+      byId("mailing-login-options").hidden = status.needs_setup || status.authenticated;
       byId("mailing-workspace").hidden = !status.authenticated;
       if (status.authenticated) {
+        const page = new URLSearchParams(window.location.search).get("view");
+        const destination = status.role === "finance_admin"
+          ? "finance-dashboard.html"
+          : status.role === "super_admin" && page !== "academic"
+            ? "super-admin-dashboard.html"
+            : "";
+        if (destination) {
+          window.location.replace(destination);
+          return;
+        }
+        shell.hidden = false;
+        accessPanel.hidden = true;
         setStatus("Secure mailing workspace ready.");
         studentSyncPromise = flushStudentContacts();
         await studentSyncPromise;
         await loadContacts();
       } else if (status.needs_setup) {
+        shell.hidden = true;
+        accessPanel.hidden = false;
         setStatus("Create the first administrator account to configure email messaging.");
       } else {
+        shell.hidden = true;
+        accessPanel.hidden = false;
         setStatus("Sign in to manage recipients and send school messages.");
       }
     } catch (error) {
-      setStatus(error.message, true);
+      setStatus("The administrator service is unavailable. Login options remain visible; signing in requires the configured PHP/MySQL backend.", true);
     }
   }
 
-  async function submitAccessForm(event, action) {
+  async function submitAccessForm(event, action, role = "") {
     event.preventDefault();
     const form = event.currentTarget;
     if (!form.reportValidity()) return;
@@ -281,6 +316,7 @@ document.addEventListener("DOMContentLoaded", () => {
       email: form.elements.email.value.trim(),
       password: form.elements.password.value
     };
+    if (role) data.role = role;
     if (action === "setup") data.setup_token = form.elements.setupToken.value;
     try {
       const result = await apiRequest("api/admin.php", {
@@ -397,14 +433,15 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   byId("mailing-setup-form").addEventListener("submit", event => submitAccessForm(event, "setup"));
-  byId("mailing-login-form").addEventListener("submit", event => submitAccessForm(event, "login"));
+  document.querySelectorAll(".mailing-login-form").forEach(form => {
+    form.addEventListener("submit", event => submitAccessForm(event, "login", form.dataset.adminRole));
+  });
   byId("mailing-contact-form").addEventListener("submit", saveContact);
   byId("mailing-contact-list").addEventListener("click", handleContactAction);
   byId("mailing-contact-cancel").addEventListener("click", () => {
     resetContactForm();
     setFeedback("mailing-contact-feedback", "Edit cancelled.");
   });
-  byId("student-modal").addEventListener("click", createPortalInvite);
   byId("mailing-compose-form").addEventListener("change", updateCounts);
   byId("mailing-compose-form").addEventListener("submit", sendMessage);
   window.addEventListener("adonai:student-record-updated", event => {

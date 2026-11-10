@@ -22,26 +22,17 @@
   </div></header>
   <main class="account-main">
     <div class="account-wrap">
-      <header class="account-header"><div class="eyebrow">FAMILY SERVICES</div><h1>Your parent portal</h1><p>Sign in to view the school details of children linked to your registered parent / guardian email.</p></header>
+      <header class="account-header"><div class="eyebrow">FAMILY SERVICES</div><h1>Your parent portal</h1><p>Sign in with an enrolled child's student email and password to view school details for children linked to the registered parent email.</p></header>
       <section class="account-panel" id="account-access">
-        <div class="account-forms">
-          <form class="account-form" id="portal-login-form">
-            <h3>Parent sign in</h3><p>Use the parent / guardian email registered with the school.</p>
-            <label for="portal-login-email">Parent / guardian email</label><input id="portal-login-email" name="email" type="email" maxlength="254" autocomplete="username" required>
+        <form class="account-form account-parent-login" id="portal-login-form">
+            <h3>Parent / guardian sign in</h3><p>Use one of your enrolled child's student accounts. Siblings with the same registered parent email will be shown together.</p>
+            <label for="portal-login-email">Child's student email</label><input id="portal-login-email" name="email" type="email" maxlength="254" autocomplete="username" required>
             <label for="portal-login-password">Password</label><input id="portal-login-password" name="password" type="password" autocomplete="current-password" required>
-            <button class="button" type="submit">Sign in <span>→</span></button>
-          </form>
-          <form class="account-form" id="portal-activate-form">
-            <h3>Activate parent access</h3><p>Ask the school for a one-time access code. Enrolled children with this registered parent email will be linked to your account.</p>
-            <label for="portal-activate-email">Registered parent / guardian email</label><input id="portal-activate-email" name="email" type="email" maxlength="254" autocomplete="email" required>
-            <label for="portal-invite-code">One-time access code</label><input id="portal-invite-code" name="invite_code" type="password" minlength="64" maxlength="64" autocomplete="off" required>
-            <label for="portal-activate-password">Create password</label><input id="portal-activate-password" name="password" type="password" minlength="12" maxlength="200" autocomplete="new-password" required>
-            <button class="button" type="submit">Activate account</button>
-          </form>
-        </div>
+            <button class="button" type="submit">Sign in with child's account <span>→</span></button>
+        </form>
         <button class="button button-outline" id="portal-access-sign-out" type="button" hidden>Sign out of the other portal</button>
         <p class="account-feedback" id="portal-feedback" role="status" aria-live="polite"></p>
-        <p class="form-footnote">Only children linked by the school to this registered email are shown. Contact the school office if a child is missing.</p>
+        <p class="form-footnote">Your child must already have a student portal password. Students without an account can set one up through the student portal. Contact the school office if a child's account or registered parent email needs updating.</p>
       </section>
       <section class="account-dashboard" id="portal-dashboard" hidden>
         <div class="account-dashboard-heading"><div><div class="eyebrow">LINKED STUDENTS</div><h2 id="parent-welcome" data-time-greeting data-greeting-name="Parent">Good day, Parent.</h2><p>School details for students linked to your parent account.</p></div><button class="button button-outline" id="portal-sign-out" type="button">Sign out</button></div>

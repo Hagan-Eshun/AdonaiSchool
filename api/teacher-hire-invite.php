@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/common.php';
 requireMethod('POST');
-requireAdmin(true);
+requireAcademicAdmin(true);
 
 $data = requestData();
 $name = trim((string) ($data['name'] ?? ''));

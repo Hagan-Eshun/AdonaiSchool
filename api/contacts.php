@@ -6,7 +6,7 @@ require __DIR__ . '/common.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
 if ($method === 'GET') {
-    requireAdmin();
+    requireAcademicAdmin();
     $contacts = database()->query(
         'SELECT id, name, email, category, consent, source_student_id, created_at FROM mailing_contacts ORDER BY category, name, id'
     )->fetchAll();
@@ -17,7 +17,7 @@ if (!in_array($method, ['POST', 'PUT', 'DELETE'], true)) {
     header('Allow: GET, POST, PUT, DELETE');
     jsonResponse(['error' => 'Method not allowed.'], 405);
 }
-requireAdmin(true);
+requireAcademicAdmin(true);
 $pdo = database();
 
 if ($method === 'DELETE') {

@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="admin-progress.css">
+  <link rel="stylesheet" href="admin-roles.css">
   <script src="js/app.js" defer></script>
   <script src="js/greeting.js" defer></script>
   <script src="js/teacher-applications.js" defer></script>
@@ -20,7 +21,55 @@
 
 </head>
 <body class="admin-body">
-  <div class="admin-shell">
+  <main class="admin-access-panel" id="admin-access-panel">
+    <a class="brand" href="index.html"><span class="brand-mark">A<span>+</span></span><span class="brand-copy"><strong>ADONAI</strong><small>INTERNATIONAL SCHOOL</small></span></a>
+    <div class="admin-access-card">
+      <span class="role-label">SCHOOL ADMINISTRATION</span>
+      <h1>Administrator sign in</h1>
+      <p class="mailing-status" id="mailing-status" role="status" aria-live="polite">Checking administrator access…</p>
+      <form class="mailing-access-form" id="mailing-setup-form" hidden>
+        <h3>Set up the first administrator</h3>
+        <p>The first account is the Super Administrator. Use the one-time setup token configured on the server.</p>
+        <label for="mailing-setup-token">One-time setup token</label><input id="mailing-setup-token" name="setupToken" type="password" autocomplete="off" required>
+        <label for="mailing-setup-email">Administrator email</label><input id="mailing-setup-email" name="email" type="email" autocomplete="email" required>
+        <label for="mailing-setup-password">Password</label><input id="mailing-setup-password" name="password" type="password" minlength="12" maxlength="200" autocomplete="new-password" required>
+        <button class="button" type="submit">Create Super Administrator</button>
+      </form>
+      <div class="admin-login-options" id="mailing-login-options">
+        <aside class="admin-role-sidebar" aria-label="Administrator roles">
+          <button class="admin-role-toggle" id="admin-role-toggle" type="button" aria-expanded="true" aria-controls="admin-role-switch" aria-label="Collapse role bar">‹</button>
+          <div class="admin-role-switch" id="admin-role-switch" role="tablist" aria-orientation="vertical" aria-label="Select administrator login">
+          <span class="admin-role-slider" id="admin-role-slider" aria-hidden="true"></span>
+          <button class="admin-role-tab" id="academic-login-tab" type="button" role="tab" aria-controls="academic-login-panel" aria-selected="true" tabindex="0" data-login-role="academic_admin" title="Academic Administrator"><span class="admin-role-icon" aria-hidden="true">▤</span><span class="admin-role-name">Academic</span></button>
+          <button class="admin-role-tab" id="finance-login-tab" type="button" role="tab" aria-controls="finance-login-panel" aria-selected="false" tabindex="-1" data-login-role="finance_admin" title="Finance Administrator"><span class="admin-role-icon" aria-hidden="true">₵</span><span class="admin-role-name">Finance</span></button>
+          <button class="admin-role-tab" id="super-login-tab" type="button" role="tab" aria-controls="super-login-panel" aria-selected="false" tabindex="-1" data-login-role="super_admin" title="Super Administrator"><span class="admin-role-icon" aria-hidden="true">♙</span><span class="admin-role-name">Super Admin</span></button>
+          </div>
+        </aside>
+        <form class="mailing-access-form mailing-login-form" id="academic-login-panel" role="tabpanel" aria-labelledby="academic-login-tab" data-admin-role="academic_admin">
+          <h2>Academic Administrator</h2>
+          <p>Manage students, teachers, and academic operations.</p>
+          <label for="academic-login-email">Email</label><input id="academic-login-email" name="email" type="email" autocomplete="username" required>
+          <label for="academic-login-password">Password</label><input id="academic-login-password" name="password" type="password" autocomplete="current-password" required>
+          <button class="button" type="submit">Sign in to academics</button>
+        </form>
+        <form class="mailing-access-form mailing-login-form" id="finance-login-panel" role="tabpanel" aria-labelledby="finance-login-tab" data-admin-role="finance_admin" hidden>
+          <h2>Finance Administrator</h2>
+          <p>Manage student fees, payments, income, and expenses.</p>
+          <label for="finance-login-email">Email</label><input id="finance-login-email" name="email" type="email" autocomplete="username" required>
+          <label for="finance-login-password">Password</label><input id="finance-login-password" name="password" type="password" autocomplete="current-password" required>
+          <button class="button" type="submit">Sign in to finance</button>
+        </form>
+        <form class="mailing-access-form mailing-login-form" id="super-login-panel" role="tabpanel" aria-labelledby="super-login-tab" data-admin-role="super_admin" hidden>
+          <h2>Super Administrator</h2>
+          <p>Access both the academic and finance dashboards.</p>
+          <label for="super-login-email">Email</label><input id="super-login-email" name="email" type="email" autocomplete="username" required>
+          <label for="super-login-password">Password</label><input id="super-login-password" name="password" type="password" autocomplete="current-password" required>
+          <button class="button" type="submit">Sign in to all dashboards</button>
+        </form>
+      </div>
+    </div>
+  </main>
+  <div class="admin-shell" hidden>
     <aside class="sidebar" id="sidebar">
       <a class="admin-brand" href="index.html">
         <span class="brand-mark">A<span>+</span></span>
@@ -40,15 +89,17 @@
       <div class="sidebar-label sidebar-label-lower">SYSTEM</div>
       <nav class="side-nav">
         <a class="side-link" href="#settings-section"><span>⚙</span> Settings</a>
+        <a class="side-link" href="finance-dashboard.html" data-super-only hidden><span>₵</span> Finance dashboard</a>
+        <a class="side-link" href="super-admin-dashboard.html" data-super-only hidden><span>♙</span> Super administrator</a>
         <a class="side-link" href="index.html"><span>↗</span> View public website</a>
       </nav>
       <div class="sidebar-bottom">
         <div class="sidebar-help-icon">?</div>
         <strong>Need assistance?</strong>
-        <p>This dashboard is a frontend prototype. Authentication and shared database access come later.</p>
+        <p>Academic administration for student records, teaching teams and school communications.</p>
         <a href="index.html">Return to school website →</a>
       </div>
-      <div class="sidebar-user"><div class="user-avatar">AD</div><div><strong>School Administrator</strong><small>Demo workspace</small></div><span class="user-menu">•••</span></div>
+      <div class="sidebar-user"><div class="user-avatar">AD</div><div><strong>School Administrator</strong><small>Academic Administrator</small></div><span class="user-menu">•••</span></div>
     </aside>
 
     <main class="admin-main">
@@ -154,23 +205,6 @@
         <section class="panel mailing-panel" id="mailing-section">
           <div class="panel-heading"><div><div class="eyebrow">SCHOOL COMMUNICATIONS</div><h2>Email messages</h2><p>Send a private copy of a school message to selected registered groups.</p></div></div>
           <div class="mailing-manager">
-            <p class="mailing-status" id="mailing-status" role="status" aria-live="polite">Checking the mailing service…</p>
-            <div class="mailing-access">
-              <form class="mailing-access-form" id="mailing-setup-form" hidden>
-                <h3>Set up the first administrator</h3>
-                <p>Use the one-time setup token configured on the server. Create a strong password of at least 12 characters.</p>
-                <label for="mailing-setup-token">One-time setup token</label><input id="mailing-setup-token" name="setupToken" type="password" autocomplete="off" required>
-                <label for="mailing-setup-email">Administrator email</label><input id="mailing-setup-email" name="email" type="email" autocomplete="email" required>
-                <label for="mailing-setup-password">Password</label><input id="mailing-setup-password" name="password" type="password" minlength="12" maxlength="200" autocomplete="new-password" required>
-                <button class="button" type="submit">Create administrator account</button>
-              </form>
-              <form class="mailing-access-form" id="mailing-login-form" hidden>
-                <h3>Administrator sign in</h3>
-                <label for="mailing-login-email">Email</label><input id="mailing-login-email" name="email" type="email" autocomplete="username" required>
-                <label for="mailing-login-password">Password</label><input id="mailing-login-password" name="password" type="password" autocomplete="current-password" required>
-                <button class="button" type="submit">Sign in to email messaging</button>
-              </form>
-            </div>
             <div class="mailing-workspace" id="mailing-workspace" hidden>
               <div class="mailing-workspace-top"><p>Signed in to the secure mailing workspace.</p><button class="button button-outline" id="mailing-logout" type="button">Sign out</button></div>
               <div class="mailing-columns">
@@ -248,12 +282,6 @@
         </div>
         <div class="modal-actions"><button class="button button-outline" id="cancel-modal" type="button">Cancel</button><button class="button" type="submit" id="save-student">Save student record <span>→</span></button></div>
         <p class="modal-note">Student records are stored in this browser and sync to the school database while an administrator is signed in. Parent accounts are linked using the registered parent email.</p>
-        <div class="portal-invite-controls" id="portal-invite-controls" hidden>
-          <strong>Portal access</strong>
-          <p>Save the student record first, then issue a one-time parent or student activation code. Share the code privately; it is shown only once and expires in 48 hours.</p>
-          <div><button class="button button-outline" type="button" data-portal-invite="parent">Issue parent access code</button><button class="button button-outline" type="button" data-portal-invite="student">Issue student access code</button></div>
-          <output id="portal-invite-result" hidden></output>
-        </div>
         <div class="modal-feedback" id="modal-feedback" role="status" aria-live="polite"></div>
       </form>
     </section>

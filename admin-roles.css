@@ -1,0 +1,62 @@
+.role-dashboard{width:min(1160px,calc(100% - 40px));margin:0 auto;padding:38px 0 70px}
+.role-header{display:flex;align-items:center;gap:26px;padding:24px 0;border-bottom:1px solid var(--line)}
+.role-header>div{flex:1}
+.role-header h1{margin:7px 0;font-size:clamp(1.7rem,3vw,2.4rem)}
+.role-header p,.role-panel-heading p{margin:0;font-size:.86rem}
+.role-label{color:var(--blue);font-size:.68rem;font-weight:800;letter-spacing:.13em}
+.admin-access-panel{width:min(1160px,calc(100% - 36px));margin:8vh auto;padding:24px}
+.admin-access-panel>.brand{display:inline-flex;margin:0 0 32px}
+.admin-access-card{padding:25px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 10px 32px rgba(27,47,78,.07)}
+.admin-access-card h1{margin:8px 0 16px;font-size:1.75rem}
+.admin-access-card .mailing-status{padding:10px 12px;border-radius:7px;background:#eef5fa;color:#426d8d;font-size:.75rem}
+.admin-access-card .mailing-access-form{max-width:none;padding:17px;border:1px solid var(--line);border-radius:9px;background:#fbfcfd}
+.admin-access-card .mailing-access-form h3{margin:0 0 6px;color:var(--navy);font-size:.96rem}
+.admin-access-card .mailing-access-form p{margin:0 0 13px;font-size:.76rem}
+.admin-access-card .mailing-access-form label{display:block;margin:11px 0 5px;color:#526576;font-size:.75rem;font-weight:700}
+.admin-access-card .mailing-access-form input{width:100%;min-height:42px;padding:9px 11px;border:1px solid #dfe6ec;border-radius:8px;background:#fff}
+.admin-access-card .mailing-access-form .button{margin-top:14px}
+.admin-login-options{display:grid;grid-template-columns:190px minmax(0,1fr);align-items:stretch;gap:18px;transition:grid-template-columns .28s ease}
+.admin-role-sidebar{display:flex;flex-direction:column;gap:9px;min-width:0;padding:8px;border:1px solid var(--line);border-radius:10px;background:#f8f6f0}
+.admin-role-toggle{display:grid;place-items:center;min-height:36px;border:0;border-radius:7px;background:#fff;color:var(--navy);font-size:1.25rem;font-weight:700;cursor:pointer}
+.admin-role-switch{position:relative;display:grid;grid-template-rows:repeat(3,minmax(54px,1fr));gap:4px;padding:4px;border-radius:8px}
+.admin-role-slider{position:absolute;top:4px;left:4px;right:4px;height:calc((100% - 8px - 8px)/3);border-radius:7px;background:var(--navy);box-shadow:0 3px 8px rgba(48,33,70,.18);transition:transform .28s ease}
+.admin-role-tab{position:relative;z-index:1;display:flex;align-items:center;gap:12px;min-width:0;padding:8px 12px;border:0;border-radius:7px;background:transparent;color:#695f77;font-size:.8rem;font-weight:700;text-align:left;cursor:pointer}
+.admin-role-icon{display:grid;place-items:center;flex:0 0 25px;height:25px;border-radius:7px;background:rgba(255,255,255,.55);font-size:.9rem}
+.admin-role-tab[aria-selected=true] .admin-role-icon{background:rgba(255,255,255,.17)}
+.admin-role-tab[aria-selected=true]{color:#fff}
+.admin-role-tab:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.admin-login-options .mailing-access-form{grid-column:2;grid-row:1;align-self:start;min-width:0;animation:admin-panel-enter .24s ease both}
+.admin-login-options .mailing-access-form h2{margin:0 0 7px;color:var(--navy);font-size:1.12rem}
+.admin-login-options .mailing-access-form p{font-size:.76rem;line-height:1.55}
+.admin-login-options .mailing-access-form .button{width:100%;padding:0 12px}
+.admin-login-options.is-collapsed{grid-template-columns:64px minmax(0,1fr)}
+.admin-login-options.is-collapsed .admin-role-sidebar{padding:6px}
+.admin-login-options.is-collapsed .admin-role-tab{justify-content:center;padding:8px 4px}
+.admin-login-options.is-collapsed .admin-role-name{display:none}
+.admin-login-options.is-collapsed .admin-role-toggle{font-size:1rem}
+.admin-login-options[hidden]{display:none}
+.admin-login-options .mailing-access-form[hidden]{display:none}
+.admin-access-card [hidden],.admin-shell[hidden]{display:none}
+@media(max-width:600px){.admin-login-options{grid-template-columns:68px minmax(0,1fr);gap:10px}.admin-role-sidebar{padding:5px}.admin-role-tab{justify-content:center;padding:8px 4px}.admin-role-name{display:none}.admin-role-toggle{min-height:32px}.admin-access-card{padding:16px}.admin-role-icon{flex-basis:22px;height:22px}}
+@keyframes admin-panel-enter{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+.role-nav{display:flex;flex-wrap:wrap;gap:10px;padding:17px 0}
+.role-nav a{padding:9px 14px;border:1px solid var(--line);border-radius:8px;color:var(--navy);font-size:.82rem;font-weight:700}
+.role-nav a[aria-current=page]{background:var(--navy);border-color:var(--navy);color:#fff}
+.role-feedback{min-height:1.4em;font-size:.82rem}
+.role-panel{margin:22px 0;padding:24px;border:1px solid var(--line);border-radius:13px;background:#fff;box-shadow:0 10px 32px rgba(27,47,78,.05)}
+.role-panel-heading h2{margin:0 0 6px;font-size:1.35rem}
+.role-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;max-width:760px;margin-top:20px}
+.role-form label{align-self:end;color:#526576;font-size:.78rem;font-weight:700}
+.role-form input,.role-form select{width:100%;min-height:43px;padding:9px 11px;border:1px solid #dfe6ec;border-radius:8px;background:#fff}
+.role-form button{grid-column:1/-1;justify-self:start;margin-top:7px}
+.finance-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:17px 0}
+.finance-summary article{padding:17px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.finance-summary span,.finance-summary strong{display:block}
+.finance-summary span{font-size:.74rem;color:var(--muted)}
+.finance-summary strong{margin-top:7px;color:var(--navy);font:800 1.15rem Manrope,sans-serif;overflow-wrap:anywhere}
+.role-table-wrap{overflow:auto;margin-top:17px}
+.role-table{width:100%;border-collapse:collapse;font-size:.78rem;text-align:left}
+.role-table th,.role-table td{padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.role-table th{color:var(--muted);font-size:.68rem;letter-spacing:.06em}
+@media(max-width:760px){.role-header{align-items:flex-start;flex-wrap:wrap}.role-header>div{flex-basis:100%;order:1}.role-header>.brand{flex:1}.role-header>.button{order:2}.finance-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.role-form{grid-template-columns:1fr}.role-form button{grid-column:1}}
+@media(prefers-reduced-motion:reduce){.admin-role-slider,.admin-login-options .mailing-access-form{animation:none;transition:none}}

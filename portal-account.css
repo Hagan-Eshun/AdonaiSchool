@@ -10,6 +10,7 @@
 .account-panel h2,.account-card h2{margin:0 0 8px;color:var(--navy);font-size:1.2rem}
 .account-panel>p,.account-card>p{color:var(--muted);font-size:.8rem;line-height:1.7}
 .account-forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.account-parent-login{max-width:390px;margin:0 auto}
 .account-form{display:grid;align-content:start;gap:8px;padding:17px;border:1px solid var(--line);border-radius:10px;background:#fbfcfd}
 .account-form h3{margin:0;color:var(--navy);font-size:.96rem}
 .account-form p{margin:0 0 4px;color:var(--muted);font-size:.72rem;line-height:1.6}

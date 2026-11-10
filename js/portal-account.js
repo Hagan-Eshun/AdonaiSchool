@@ -155,21 +155,25 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  byId("portal-activate-form").addEventListener("submit", async event => {
+  const activationForm = byId("portal-activate-form");
+  if (activationForm) activationForm.addEventListener("submit", async event => {
     event.preventDefault();
     const form = event.currentTarget;
     if (!form.reportValidity()) return;
     const submit = form.querySelector('button[type="submit"]');
     submit.disabled = true;
-    showFeedback("Activating account…");
+    showFeedback(role === "student" ? "Setting up account…" : "Activating account…");
     const data = {
       action:"activate",
       role,
       email:form.elements.email.value.trim(),
-      invite_code:form.elements.invite_code.value.trim(),
       password:form.elements.password.value
     };
-    if (role === "student") data.student_id = form.elements.student_id.value.trim();
+    if (role === "student") {
+      data.student_id = form.elements.student_id.value.trim();
+    } else {
+      data.invite_code = form.elements.invite_code.value.trim();
+    }
     try {
       const result = await apiRequest("api/portal-auth.php", {
         method:"POST",

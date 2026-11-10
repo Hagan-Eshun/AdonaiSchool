@@ -96,6 +96,27 @@ function requireAdmin(bool $checkCsrf = false): void
     }
 }
 
+function requireAdminRole(array $roles, bool $checkCsrf = false): void
+{
+    requireAdmin($checkCsrf);
+    $statement = database()->prepare('SELECT role FROM mailing_admins WHERE id = ? LIMIT 1');
+    $statement->execute([(int) $_SESSION['mail_admin_id']]);
+    $role = $statement->fetchColumn();
+    if (!is_string($role)) {
+        unset($_SESSION['mail_admin_id'], $_SESSION['mail_admin_role']);
+        jsonResponse(['error' => 'Administrator sign-in is required.'], 401);
+    }
+    $_SESSION['mail_admin_role'] = $role;
+    if (!in_array($role, $roles, true)) {
+        jsonResponse(['error' => 'Your administrator account does not have access to this section.'], 403);
+    }
+}
+
+function requireAcademicAdmin(bool $checkCsrf = false): void
+{
+    requireAdminRole(['academic_admin', 'super_admin'], $checkCsrf);
+}
+
 function validEmail(mixed $email): bool
 {
     return is_string($email) && strlen($email) <= 254 && filter_var($email, FILTER_VALIDATE_EMAIL) !== false;

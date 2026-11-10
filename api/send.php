@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/common.php';
 requireMethod('POST');
-requireAdmin(true);
+requireAcademicAdmin(true);
 
 global $config;
 $apiKey = (string) ($config['resend_api_key'] ?? '');

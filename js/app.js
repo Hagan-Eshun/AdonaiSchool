@@ -576,9 +576,6 @@ const DEMO_TEACHER_ASSIGNMENTS = [
       refreshClassOptions(level, classSelect);
       byId("student-status").value = "Active";
     }
-    byId("portal-invite-controls").hidden = !student;
-    byId("portal-invite-result").hidden = true;
-    byId("portal-invite-result").textContent = "";
     byId("student-modal").hidden = false;
     document.body.style.overflow = "hidden";
     window.setTimeout(() => byId("student-first-name").focus(), 40);

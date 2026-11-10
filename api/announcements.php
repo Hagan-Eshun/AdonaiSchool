@@ -212,7 +212,7 @@ if (!in_array($method, ['POST', 'PUT', 'DELETE'], true)) {
     header('Allow: GET, POST, PUT, DELETE');
     jsonResponse(['error' => 'Method not allowed.'], 405);
 }
-requireAdmin(true);
+requireAcademicAdmin(true);
 $pdo = database();
 
 if ($method === 'DELETE') {

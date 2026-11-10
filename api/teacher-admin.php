@@ -13,7 +13,7 @@ $levels = [
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
 if ($method === 'GET') {
     requireMethod('GET');
-    requireAdmin();
+    requireAcademicAdmin();
     $statement = database()->query(
         'SELECT t.id, t.name, t.email, t.status, a.level, a.class_name
          FROM portal_teachers t
@@ -40,7 +40,7 @@ if ($method === 'GET') {
 }
 
 requireMethod('POST');
-requireAdmin(true);
+requireAcademicAdmin(true);
 $data = requestData();
 if (($data['action'] ?? '') !== 'save_teacher') {
     jsonResponse(['error' => 'Unsupported teacher management action.'], 400);
