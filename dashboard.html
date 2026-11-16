@@ -81,7 +81,9 @@
         <a class="side-link" href="#students-section"><span>♙</span> Student records <span class="nav-count" id="sidebar-student-count">0</span></a>
         <a class="side-link" href="#progress-section"><span>▤</span> Progress tracking</a>
         <a class="side-link" href="#teacher-progress"><span>♧</span> Teacher progress</a>
+        <a class="side-link" href="admissions-review.html"><span>✉</span> Admissions enquiries</a>
         <a class="side-link" href="teacher-applications.html"><span>✉</span> Teacher applications</a>
+        <a class="side-link" href="worker-applications.html"><span>✉</span> Other worker applications</a>
         <a class="side-link" href="#announcements-section"><span>◉</span> Announcements</a>
         <a class="side-link" href="#mailing-section"><span>✉</span> Email messages</a>
         <a class="side-link" href="#students-section" data-not-ready="Subjects"><span>▧</span> Subjects</a>
@@ -110,11 +112,13 @@
       </header>
 
       <div class="dashboard-content">
-        <section class="recruitment-overview recruitment-overview-applications" aria-label="Teacher applications">
+        <section class="recruitment-overview recruitment-overview-applications" aria-label="Applications and enquiries">
           <article class="recruitment-summary">
-            <h2><span aria-hidden="true">▥</span> Applications</h2>
+            <h2><span aria-hidden="true">▥</span> Applications & enquiries</h2>
             <div class="recruitment-metrics">
+              <a class="recruitment-metric" href="admissions-review.html"><span class="metric-label application-label">▣ <span>Student admissions</span></span><strong>Review</strong><small>View parent and learner enquiries <span aria-hidden="true">→</span></small></a>
               <a class="recruitment-metric" href="teacher-applications.html"><span class="metric-label application-label">▣ <span>Application pipeline</span></span><strong id="teacher-application-total">0</strong><small>View applications, shortlist, interviews and decisions <span aria-hidden="true">→</span></small></a>
+              <a class="recruitment-metric" href="worker-applications.html"><span class="metric-label application-label">▣ <span>Other worker roles</span></span><strong>Review</strong><small>Review non-teaching job applications <span aria-hidden="true">→</span></small></a>
             </div>
           </article>
         </section>
@@ -248,10 +252,10 @@
         </section>
 
         <section class="bottom-grid" id="settings-section">
-          <article class="panel quick-panel"><div class="panel-heading compact"><div><div class="eyebrow">QUICK ACTIONS</div><h2>Manage your school</h2></div></div><div class="quick-links"><button type="button" data-not-ready="Classes"><span class="quick-icon quick-blue">▤</span><span><strong>Manage classes</strong><small>Organise school classes</small></span><b>→</b></button><a href="teacher-management.html"><span class="quick-icon quick-gold">♧</span><span><strong>Manage teachers</strong><small>Accounts and class assignments</small></span><b>→</b></a><a href="admissions.html"><span class="quick-icon quick-green">✉</span><span><strong>Admissions enquiries</strong><small>View the public enquiry form</small></span><b>→</b></a></div></article>
-          <article class="panel system-panel"><div class="panel-heading compact"><div><div class="eyebrow">SYSTEM STATUS</div><h2>Prototype information</h2></div><span class="system-indicator">DEMO</span></div><div class="system-row"><span>Student storage</span><strong><span class="system-dot"></span> This browser</strong></div><div class="system-row"><span>Authentication</span><strong>Not connected</strong></div><div class="system-row"><span>Shared database</span><strong>Not connected</strong></div><p class="system-note">Use fictional data only until a secure backend and access controls are implemented.</p></article>
+          <article class="panel quick-panel"><div class="panel-heading compact"><div><div class="eyebrow">QUICK ACTIONS</div><h2>Manage your school</h2></div></div><div class="quick-links"><button type="button" data-not-ready="Classes"><span class="quick-icon quick-blue">▤</span><span><strong>Manage classes</strong><small>Organise school classes</small></span><b>→</b></button><a href="teacher-management.html"><span class="quick-icon quick-gold">♧</span><span><strong>Manage teachers</strong><small>Accounts and class assignments</small></span><b>→</b></a><a href="admissions-review.html"><span class="quick-icon quick-green">✉</span><span><strong>Admissions enquiries</strong><small>Review submitted enquiries</small></span><b>→</b></a></div></article>
+          <article class="panel system-panel"><div class="panel-heading compact"><div><div class="eyebrow">SYSTEM STATUS</div><h2>Administrator workspace</h2></div><span class="system-indicator">LIVE</span></div><div class="system-row"><span>Student storage</span><strong><span class="system-dot"></span> <span id="admin-storage-status">Checking</span></strong></div><div class="system-row"><span>Authentication</span><strong id="admin-auth-status">Checking</strong></div><div class="system-row"><span>Shared database</span><strong id="admin-database-status">Checking</strong></div><p class="system-note" id="admin-system-note">School records and administrator access are provided by the configured PHP/MySQL service.</p></article>
         </section>
-        <footer class="admin-footer"><span>© <span id="current-year"></span> Adonai International School</span><span>Administrator workspace · Frontend prototype</span></footer>
+        <footer class="admin-footer"><span>© <span id="current-year"></span> Adonai International School</span><span>Administrator workspace · Secure shared records</span></footer>
       </div>
     </main>
   </div>

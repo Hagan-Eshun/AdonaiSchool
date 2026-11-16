@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="admin-progress.css">
+  <link rel="stylesheet" href="application-review.css">
   <link rel="icon" href="images/Mlogo.jpg" type="image/x-icon">
   <script src="js/greeting.js" defer></script>
   <script src="js/teacher-applications.js" defer></script>
@@ -23,14 +24,16 @@
       </a>
       <div class="sidebar-label">WORKSPACE</div>
       <nav class="side-nav" aria-label="Administrator navigation">
-        <a class="side-link" href="dashboard.html"><span>▦</span> Overview</a>
+        <a class="side-link" href="dashboard.html?view=academic"><span>▦</span> Overview</a>
+        <a class="side-link" href="admissions-review.html"><span>✉</span> Admissions enquiries</a>
         <a class="side-link active" href="teacher-applications.html"><span>✉</span> Teacher applications</a>
+        <a class="side-link" href="worker-applications.html"><span>✉</span> Other worker applications</a>
       </nav>
       <div class="sidebar-bottom">
         <div class="sidebar-help-icon">?</div>
         <strong>Need assistance?</strong>
-        <p>Teacher application records are stored in this browser in the current demo workspace.</p>
-        <a href="dashboard.html">Return to dashboard →</a>
+        <p>Application records and review statuses are shared from the school database.</p>
+        <a href="dashboard.html?view=academic">Return to dashboard →</a>
       </div>
       <div class="sidebar-user"><div class="user-avatar">AD</div><div><strong>School Administrator</strong><small>Demo workspace</small></div><span class="user-menu">•••</span></div>
     </aside>
@@ -38,14 +41,14 @@
     <main class="admin-main">
       <header class="topbar">
         <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Toggle sidebar" aria-expanded="false">☰</button>
-        <div class="breadcrumb"><a href="dashboard.html">Workspace</a> <span>/</span> <strong>Teacher applications</strong></div>
+        <div class="breadcrumb"><a href="dashboard.html?view=academic">Workspace</a> <span>/</span> <strong>Teacher applications</strong></div>
         <div class="topbar-actions"><span class="current-term">Recruitment</span><div class="topbar-avatar">AD</div></div>
       </header>
 
       <div class="dashboard-content">
         <section class="welcome-row">
           <div><div class="eyebrow" data-time-greeting data-greeting-name="Administrator">Good day, Administrator.</div><h1 id="applications-title">All applications</h1><p id="applications-description">Review applicant details and update each candidate's status.</p></div>
-          <a class="button button-outline" href="teacher-application.html">Open application form <span aria-hidden="true">↗</span></a>
+          <div class="review-actions"><a class="button button-outline" href="teacher-application.html">Open application form <span aria-hidden="true">↗</span></a><a class="button button-outline" href="non-teaching-application.html">Other worker form</a><button class="button button-outline" id="teacher-applications-refresh" type="button">Refresh list</button></div>
         </section>
 
         <section class="panel teacher-applications-panel" aria-label="Teacher applications">
@@ -70,7 +73,7 @@
               <p>A new teacher can create a password from the one-time link in the email. Existing accounts can sign in with their previously set password. Assign the teacher’s classes separately in Manage teachers.</p>
             </div>
             <div class="application-review-list" id="teacher-application-list"></div>
-            <p class="application-storage-note">Demo workspace · Applications and review statuses are stored in this browser only. Hired-worker emails require an authenticated administrator, the configured PHP/MySQL service, and verified Resend sender settings.</p>
+            <p class="application-storage-note">Applications and review statuses are stored in the school database. Hired-worker emails require an authenticated administrator, the configured PHP/MySQL service, and verified Resend sender settings.</p>
           </div>
         </section>
       </div>

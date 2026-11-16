@@ -26,8 +26,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const invitePanel = document.getElementById("teacher-hire-invite");
   const activeStage = new URLSearchParams(window.location.search).get("stage") || "";
   const stageFilter = Object.hasOwn(stageLabels, activeStage) ? activeStage : "";
+  const refreshButton = document.getElementById("teacher-applications-refresh");
   let csrfToken = "";
   let applications = [];
+  let loadingApplications = false;
 
   async function apiRequest(url, options = {}) {
     const headers = new Headers(options.headers || {});
@@ -114,10 +116,18 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function loadApplications() {
-    const data = await apiRequest("api/teacher-applications.php");
-    if (!Array.isArray(data.applications)) throw new Error("The teacher application service returned an invalid list.");
-    applications = data.applications;
-    renderDetails();
+    if (loadingApplications || document.hidden) return;
+    loadingApplications = true;
+    if (refreshButton) refreshButton.disabled = true;
+    try {
+      const data = await apiRequest("api/teacher-applications.php");
+      if (!Array.isArray(data.applications)) throw new Error("The teacher application service returned an invalid list.");
+      applications = data.applications;
+      renderDetails();
+    } finally {
+      loadingApplications = false;
+      if (refreshButton) refreshButton.disabled = false;
+    }
   }
 
   async function provisionTeacherAccess(application) {
@@ -248,6 +258,35 @@ document.addEventListener("DOMContentLoaded", () => {
         button.disabled = false;
       }
     });
+    if (refreshButton) refreshButton.addEventListener("click", () => {
+      loadApplications().catch(error => {
+        console.error("Could not refresh teacher applications.", error);
+        feedback.textContent = error.message;
+      });
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        loadApplications().catch(error => {
+          console.error("Could not refresh teacher applications.", error);
+          feedback.textContent = error.message;
+        });
+      }
+    });
+    window.setInterval(() => {
+      loadApplications().catch(error => {
+        console.error("Could not refresh teacher applications.", error);
+        feedback.textContent = error.message;
+      });
+    }, 30000);
+  }
+
+  if (!list) {
+    window.setInterval(() => {
+      if (!csrfToken) return;
+      loadApplications().catch(error => {
+        console.error("Could not refresh teacher application summary.", error);
+      });
+    }, 30000);
   }
 
   initialize();

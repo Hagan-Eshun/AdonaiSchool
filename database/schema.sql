@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS mailing_admins (
   role ENUM('academic_admin', 'finance_admin', 'super_admin') NOT NULL DEFAULT 'super_admin',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  UNIQUE KEY mailing_admins_email_unique (email)
+  UNIQUE KEY mailing_admins_email_role_unique (email, role)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET @adonai_sql = IF(
@@ -16,6 +16,34 @@ NOT EXISTS(
     AND COLUMN_NAME = 'role'
 ),
 'ALTER TABLE mailing_admins ADD COLUMN role ENUM(''academic_admin'', ''finance_admin'', ''super_admin'') NOT NULL DEFAULT ''super_admin'' AFTER password_hash',
+'SELECT 1'
+);
+PREPARE adonai_statement FROM @adonai_sql;
+EXECUTE adonai_statement;
+DEALLOCATE PREPARE adonai_statement;
+
+SET @adonai_sql = IF(
+EXISTS(
+  SELECT 1 FROM information_schema.STATISTICS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'mailing_admins'
+    AND INDEX_NAME = 'mailing_admins_email_unique'
+),
+'ALTER TABLE mailing_admins DROP INDEX mailing_admins_email_unique',
+'SELECT 1'
+);
+PREPARE adonai_statement FROM @adonai_sql;
+EXECUTE adonai_statement;
+DEALLOCATE PREPARE adonai_statement;
+
+SET @adonai_sql = IF(
+NOT EXISTS(
+  SELECT 1 FROM information_schema.STATISTICS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'mailing_admins'
+    AND INDEX_NAME = 'mailing_admins_email_role_unique'
+),
+'ALTER TABLE mailing_admins ADD UNIQUE KEY mailing_admins_email_role_unique (email, role)',
 'SELECT 1'
 );
 PREPARE adonai_statement FROM @adonai_sql;
@@ -403,11 +431,26 @@ CREATE TABLE IF NOT EXISTS admission_enquiries (
   consent TINYINT(1) NOT NULL,
   guardian_email_consent TINYINT(1) NOT NULL DEFAULT 0,
   learner_email_consent TINYINT(1) NOT NULL DEFAULT 0,
+  status ENUM('New', 'Contacted', 'Application in progress', 'Follow-up complete', 'Closed') NOT NULL DEFAULT 'New',
   submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY admission_enquiries_guardian_email (guardian_email),
   KEY admission_enquiries_submitted_at (submitted_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SET @adonai_sql = IF(
+NOT EXISTS(
+  SELECT 1 FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'admission_enquiries'
+    AND COLUMN_NAME = 'status'
+),
+'ALTER TABLE admission_enquiries ADD COLUMN status ENUM(''New'', ''Contacted'', ''Application in progress'', ''Follow-up complete'', ''Closed'') NOT NULL DEFAULT ''New'' AFTER learner_email_consent',
+'SELECT 1'
+);
+PREPARE adonai_statement FROM @adonai_sql;
+EXECUTE adonai_statement;
+DEALLOCATE PREPARE adonai_statement;
 
 CREATE TABLE IF NOT EXISTS teacher_applications (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -426,5 +469,24 @@ CREATE TABLE IF NOT EXISTS teacher_applications (
   PRIMARY KEY (id),
   KEY teacher_applications_status_submitted_at (status, submitted_at),
   KEY teacher_applications_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS worker_applications (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(254) NOT NULL,
+  phone VARCHAR(25) NOT NULL,
+  role VARCHAR(100) NOT NULL,
+  experience TEXT NOT NULL,
+  qualification TEXT NOT NULL,
+  message VARCHAR(1500) NULL,
+  consent TINYINT(1) NOT NULL,
+  status ENUM('Pending review', 'Under review', 'Shortlisted', 'Interview', 'Offer', 'Hired', 'Rejected', 'Declined')
+    NOT NULL DEFAULT 'Pending review',
+  submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY worker_applications_status_submitted_at (status, submitted_at),
+  KEY worker_applications_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

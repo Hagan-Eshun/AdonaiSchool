@@ -18,7 +18,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if (options.body) headers.set("Content-Type", "application/json");
     if (csrfToken && options.method && options.method !== "GET") headers.set("X-CSRF-Token", csrfToken);
     const response = await fetch(url, {...options, headers, credentials:"same-origin"});
-    const data = await response.json();
+    let data;
+    try {
+      data = await response.json();
+    } catch (error) {
+      throw new Error("The finance service returned an unreadable response. Open this site through its configured PHP server, not a file:// preview.");
+    }
     if (!response.ok) throw new Error(data.error || "The finance request failed.");
     return data;
   }

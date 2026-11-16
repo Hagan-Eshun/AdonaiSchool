@@ -41,7 +41,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (feedback) feedback.textContent = `Signed in as ${status.email}.`;
     window.dispatchEvent(new CustomEvent("adonai:admin-session", {detail:status}));
   } catch (error) {
-    if (feedback) feedback.textContent = error.message;
+    if (feedback) feedback.textContent = error instanceof TypeError
+      ? "The administrator service could not be reached. Open this site through its configured PHP server (not a file:// preview), and confirm the database and HTTPS setup."
+      : error.message;
     if (feedback) feedback.classList.add("role-feedback-error");
     return;
   }

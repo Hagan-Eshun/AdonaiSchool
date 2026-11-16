@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Review non-teaching applications at Adonai International School.">
+  <title>Other Worker Applications | Adonai School Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin-progress.css">
+  <link rel="stylesheet" href="admin-roles.css">
+  <link rel="stylesheet" href="application-review.css">
+  <link rel="icon" href="images/Mlogo.jpg" type="image/x-icon">
+  <script src="js/admissions-review.js" defer></script>
+</head>
+<body class="admin-body" data-review-type="workers">
+  <main class="role-dashboard">
+    <header class="role-header">
+      <a class="brand" href="index.html"><span class="brand-mark"><img src="images/logo.jpg" alt=""><span>+</span></span><span class="brand-copy"><strong>ADONAI</strong><small>INTERNATIONAL SCHOOL</small></span></a>
+      <div><span class="role-label">ACADEMIC ADMINISTRATION</span><h1>Other worker applications</h1><p>Review non-teaching applicants and update each candidate's recruitment status.</p></div>
+      <a class="button button-outline" href="dashboard.html?view=academic">Dashboard</a>
+    </header>
+    <nav class="role-nav" aria-label="Administrator pages">
+      <a href="dashboard.html?view=academic">Academic administration</a>
+      <a href="admissions-review.html">Admissions enquiries</a>
+      <a href="teacher-applications.html">Teacher applications</a>
+      <a href="worker-applications.html" aria-current="page">Other worker applications</a>
+    </nav>
+    <p class="role-feedback" id="review-feedback" role="status" aria-live="polite">Checking administrator access…</p>
+    <section class="role-panel review-panel" id="review-content" hidden>
+      <div class="role-panel-heading review-panel-heading">
+        <div><h2>Non-teaching applications</h2><p>Applications from the public support-role form appear here for authorized academic administrators.</p></div>
+        <div class="review-actions"><a class="button button-outline button-small" href="non-teaching-application.html" target="_blank" rel="noopener">Open application form</a><button class="button button-outline button-small" id="review-refresh" type="button">Refresh list</button></div>
+      </div>
+      <div class="application-review-list" id="review-list" aria-live="polite"></div>
+      <p class="application-storage-note">Applications are stored in the school database and this list refreshes automatically while the page is open.</p>
+    </section>
+  </main>
+</body>
+</html>

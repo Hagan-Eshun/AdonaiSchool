@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       data = await response.json();
     } catch (error) {
-      throw new Error("The teacher management service returned an unreadable response.");
+      throw new Error("The teacher management service returned an unreadable response. Open this site through its configured PHP server, not a file:// preview.");
     }
     if (!response.ok) throw new Error(data.error || "Teacher management could not be completed.");
     return data;

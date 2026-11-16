@@ -1,0 +1,6 @@
+body.admin-body .review-panel{margin-top:22px}
+body.admin-body .review-panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}
+body.admin-body .review-panel-heading>div:first-child{min-width:0}
+body.admin-body .review-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+body.admin-body .role-feedback-error{padding:9px 12px;border-radius:7px;background:#fff0ee;color:#a33f35}
+@media(max-width:600px){body.admin-body .review-panel{padding:17px}body.admin-body .review-panel-heading{flex-direction:column}body.admin-body .review-actions{width:100%}body.admin-body .review-actions .button{flex:1}}

@@ -29,16 +29,16 @@
     <p class="role-feedback" id="admin-access-feedback" role="status" aria-live="polite">Checking administrator access…</p>
     <section id="super-admin-content" hidden>
       <section class="role-panel">
-        <div class="role-panel-heading"><h2>Administrator access</h2><p>Create accounts for academic administrators, finance administrators, or additional super administrators. Share their initial password securely.</p></div>
+        <div class="role-panel-heading"><h2>Administrator access</h2><p>You can use the same email address for separate administrator roles. Each role has its own password. Share initial passwords securely.</p></div>
         <form id="admin-create-form" class="role-form">
-          <label for="admin-new-email">Administrator email</label><input id="admin-new-email" name="email" type="email" maxlength="254" required>
+          <label for="admin-new-email">Administrator email</label><input id="admin-new-email" name="email" type="email" maxlength="254" autocomplete="email" required>
           <label for="admin-new-role">Access level</label>
           <select id="admin-new-role" name="role" required>
             <option value="academic_admin">Academic Administrator</option>
             <option value="finance_admin">Finance Administrator</option>
             <option value="super_admin">Super Administrator</option>
           </select>
-          <label for="admin-new-password">Initial password (at least 12 characters)</label><input id="admin-new-password" name="password" type="password" minlength="12" maxlength="200" autocomplete="new-password" required>
+          <label for="admin-new-password">Password for this role (at least 12 characters)</label><input id="admin-new-password" name="password" type="password" minlength="12" maxlength="200" autocomplete="new-password" required>
           <button class="button" type="submit">Create administrator</button>
         </form>
       </section>

@@ -3,7 +3,53 @@
 declare(strict_types=1);
 
 require __DIR__ . '/common.php';
-requireMethod('POST');
+
+$method = $_SERVER['REQUEST_METHOD'] ?? '';
+if ($method === 'GET') {
+    requireMethod('GET');
+    requireAcademicAdmin();
+    $statement = database()->query(
+        'SELECT id, guardian_name, guardian_email, guardian_phone, learner_name, learner_email,
+                level, message, status, submitted_at
+         FROM admission_enquiries ORDER BY submitted_at DESC, id DESC'
+    );
+    $enquiries = array_map(static function (array $enquiry): array {
+        $enquiry['id'] = 'ENQ-' . str_pad((string) $enquiry['id'], 6, '0', STR_PAD_LEFT);
+        $enquiry['submittedAt'] = date(DATE_ATOM, strtotime($enquiry['submitted_at']));
+        unset($enquiry['submitted_at']);
+        return $enquiry;
+    }, $statement->fetchAll());
+    jsonResponse(['enquiries' => $enquiries]);
+}
+
+if ($method === 'PATCH') {
+    requireMethod('PATCH');
+    requireAcademicAdmin(true);
+    $data = requestData();
+    $enquiryId = is_string($data['id'] ?? null) ? $data['id'] : '';
+    $status = $data['status'] ?? '';
+    $validStatuses = ['New', 'Contacted', 'Application in progress', 'Follow-up complete', 'Closed'];
+    if (!preg_match('/^ENQ-([0-9]{1,20})$/', $enquiryId, $matches) ||
+        !is_string($status) || !in_array($status, $validStatuses, true)) {
+        jsonResponse(['error' => 'Choose a valid enquiry and review status.'], 422);
+    }
+
+    $statement = database()->prepare('UPDATE admission_enquiries SET status = ? WHERE id = ?');
+    $statement->execute([$status, (int) $matches[1]]);
+    if ($statement->rowCount() === 0) {
+        $exists = database()->prepare('SELECT 1 FROM admission_enquiries WHERE id = ? LIMIT 1');
+        $exists->execute([(int) $matches[1]]);
+        if (!$exists->fetchColumn()) {
+            jsonResponse(['error' => 'This enquiry no longer exists. Refresh and try again.'], 404);
+        }
+    }
+    jsonResponse(['ok' => true]);
+}
+
+if ($method !== 'POST') {
+    header('Allow: GET, POST, PATCH');
+    jsonResponse(['error' => 'Method not allowed.'], 405);
+}
 
 $data = requestData();
 $guardianName = trim((string) ($data['guardian_name'] ?? ''));

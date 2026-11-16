@@ -76,7 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       data = await response.json();
     } catch (error) {
-      throw new Error("The mailing service returned an unreadable response.");
+      throw new Error("The mailing service returned an unreadable response. Open this site through its configured PHP server, not a file:// preview.");
     }
     if (!response.ok) {
       const failure = new Error(data.error || data.message || "The mailing request failed.");
@@ -193,10 +193,18 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       const shell = document.querySelector(".admin-shell");
       const accessPanel = byId("admin-access-panel");
+      const storageStatus = byId("admin-storage-status");
+      const authStatus = byId("admin-auth-status");
+      const databaseStatus = byId("admin-database-status");
+      const systemNote = byId("admin-system-note");
       byId("mailing-setup-form").hidden = !status.needs_setup || status.authenticated;
       byId("mailing-login-options").hidden = status.needs_setup || status.authenticated;
       byId("mailing-workspace").hidden = !status.authenticated;
       if (status.authenticated) {
+        if (storageStatus) storageStatus.textContent = "School database";
+        if (authStatus) authStatus.textContent = "Signed in";
+        if (databaseStatus) databaseStatus.textContent = "Connected";
+        if (systemNote) systemNote.textContent = "Your role controls access to the school records and administrator tools.";
         const page = new URLSearchParams(window.location.search).get("view");
         const destination = status.role === "finance_admin"
           ? "finance-dashboard.html"
@@ -221,7 +229,7 @@ document.addEventListener("DOMContentLoaded", () => {
         setStatus("Sign in to manage recipients and send school messages.");
       }
     } catch (error) {
-      setStatus("The administrator service is unavailable. Login options remain visible; signing in requires the configured PHP/MySQL backend.", true);
+      setStatus("The administrator service could not be reached. Open this site through its configured PHP server (not a file:// preview), and confirm the database and HTTPS setup.", true);
     }
   }
 
@@ -229,6 +237,10 @@ document.addEventListener("DOMContentLoaded", () => {
     event.preventDefault();
     const form = event.currentTarget;
     if (!form.reportValidity()) return;
+    const submit = form.querySelector('button[type="submit"]');
+    const originalLabel = submit.textContent;
+    submit.disabled = true;
+    submit.textContent = action === "setup" ? "Creating account…" : "Signing in…";
     const data = {
       action,
       email: form.elements.email.value.trim(),
@@ -249,6 +261,9 @@ document.addEventListener("DOMContentLoaded", () => {
       await loadStatus();
     } catch (error) {
       setStatus(error.message, true);
+    } finally {
+      submit.disabled = false;
+      submit.textContent = originalLabel;
     }
   }
 

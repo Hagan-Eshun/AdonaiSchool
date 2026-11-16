@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Apply for a non-teaching role at Adonai International School.">
+  <title>Apply for a School Support Role | Adonai International School</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="js/app.js" defer></script>
+  <link rel="icon" href="images/Mlogo.jpg" type="image/x-icon">
+</head>
+<body>
+  <div class="announcement-bar"><div class="container announcement-inner"><span>Interested in working at Adonai?</span><a href="index.html">Back to home <span aria-hidden="true">→</span></a></div></div>
+  <header class="site-header"><div class="container nav-wrap">
+    <a class="brand" href="index.html" aria-label="Adonai International School home"><span class="brand-mark"><img src="images/logo.jpg" alt=""><span>+</span></span><span class="brand-copy"><strong>ADONAI</strong><small>INTERNATIONAL SCHOOL</small></span></a>
+    <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="index.html#about">About us</a><a href="our-school.html">Our school</a><a href="admissions.html">Admissions</a><a class="active" href="teacher-application.html">Careers</a></nav>
+    <a class="site-search-button" href="search.html" aria-label="Search the website"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></a>
+    <a class="button button-small header-portal" href="portal.html">School portal <span aria-hidden="true">↗</span></a>
+  </div></header>
+  <main>
+    <section class="page-hero"><div class="container"><div class="eyebrow">CAREERS AT ADONAI</div><h1>Support our <span>school community.</span></h1><p>Tell us about your experience and the non-teaching role you are interested in. Authorized school administrators can review your application.</p><div class="breadcrumbs"><a href="index.html">Home</a><span>/</span><a href="teacher-application.html">Careers</a><span>/</span> Support role application</div></div></section>
+    <section class="section"><div class="container admissions-layout">
+      <div class="admissions-copy"><div class="eyebrow">NON-TEACHING OPPORTUNITIES</div><h2>Help create a safe and supportive <span>place to learn.</span></h2><p>Use this form for administrative, facilities, support and other non-teaching positions. Include only information relevant to your application.</p>
+        <div class="step-list">
+          <div class="step-item"><span>01</span><div><h3>Tell us how to reach you</h3><p>Provide your preferred email address and phone number.</p></div></div>
+          <div class="step-item"><span>02</span><div><h3>Describe your background</h3><p>Include your relevant experience, training and qualifications.</p></div></div>
+          <div class="step-item"><span>03</span><div><h3>Administrator review</h3><p>Your application will be securely stored for the school administrator to review.</p></div></div>
+        </div>
+        <div class="info-note"><strong>Your information</strong><p>Your application is used for recruitment review and is visible only to authorized administrators.</p></div>
+      </div>
+      <form class="form-card" id="worker-application-form">
+        <div class="form-card-heading"><span class="form-icon" aria-hidden="true">✦</span><div><h2>School support role application</h2><p>Fields marked * are required.</p></div></div>
+        <div class="form-row"><label for="worker-name">Full name <span>*</span></label><input id="worker-name" name="name" required minlength="2" maxlength="100" autocomplete="name" placeholder="Enter your full name"></div>
+        <div class="form-row"><label for="worker-email">Email address <span>*</span></label><input id="worker-email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com"></div>
+        <div class="form-row"><label for="worker-phone">Phone number <span>*</span></label><input id="worker-phone" name="phone" type="tel" required minlength="7" maxlength="25" autocomplete="tel" placeholder="Enter your contact number"></div>
+        <div class="form-row"><label for="worker-role">Role of interest <span>*</span></label><input id="worker-role" name="role" required minlength="2" maxlength="100" placeholder="e.g. Administrator, Cleaner, Security officer"></div>
+        <div class="form-row"><label for="worker-experience">Relevant experience <span>*</span></label><textarea id="worker-experience" name="experience" required minlength="10" maxlength="2000" rows="4" placeholder="Summarise your relevant experience"></textarea></div>
+        <div class="form-row"><label for="worker-qualification">Qualifications and training <span>*</span></label><textarea id="worker-qualification" name="qualification" required minlength="2" maxlength="1000" rows="3" placeholder="List relevant qualifications or training"></textarea></div>
+        <div class="form-row"><label for="worker-message">Additional information <span class="optional">(optional)</span></label><textarea id="worker-message" name="message" maxlength="1500" rows="3" placeholder="Anything else you would like the administrator to know"></textarea></div>
+        <label class="check-row"><input type="checkbox" name="consent" required> <span>I agree that the school may use these details to review my job application.</span></label>
+        <button class="button form-submit" type="submit">Submit application <span aria-hidden="true">→</span></button>
+        <p class="form-footnote">Please do not include sensitive personal information.</p>
+        <div id="worker-application-feedback" class="form-feedback" role="status" aria-live="polite"></div>
+      </form>
+    </div></section>
+  </main>
+  <footer class="site-footer"><div class="container footer-bottom"><span>© <span id="current-year"></span> Adonai International School.</span><a href="index.html">Back to homepage ↑</a></div></footer>
+</body>
+</html>

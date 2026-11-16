@@ -110,6 +110,53 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  const workerApplicationForm = document.getElementById("worker-application-form");
+  const workerApplicationFeedback = document.getElementById("worker-application-feedback");
+  if (workerApplicationForm && workerApplicationFeedback) {
+    workerApplicationForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!workerApplicationForm.reportValidity()) return;
+      const formData = new FormData(workerApplicationForm);
+      const application = {
+        name:String(formData.get("name") || "").trim(),
+        email:String(formData.get("email") || "").trim(),
+        phone:String(formData.get("phone") || "").trim(),
+        role:String(formData.get("role") || "").trim(),
+        experience:String(formData.get("experience") || "").trim(),
+        qualification:String(formData.get("qualification") || "").trim(),
+        message:String(formData.get("message") || "").trim(),
+        consent:formData.get("consent") === "on"
+      };
+      const submit = workerApplicationForm.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      workerApplicationFeedback.textContent = "Submitting your application…";
+      workerApplicationFeedback.classList.add("visible");
+      try {
+        const response = await fetch("api/worker-applications.php", {
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify(application)
+        });
+        let result;
+        try {
+          result = await response.json();
+        } catch (error) {
+          throw new Error("The application service returned an unreadable response. Open the site through its PHP server and try again.");
+        }
+        if (!response.ok) throw new Error(result.error || "Your application could not be saved.");
+        workerApplicationForm.reset();
+        workerApplicationFeedback.textContent = `${result.message} Reference: ${result.reference}.`;
+      } catch (error) {
+        console.error("Could not submit non-teaching application.", error);
+        workerApplicationFeedback.textContent = error instanceof TypeError
+          ? "The application service is unavailable. Please try again later or contact the school office."
+          : error.message;
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+
   const portalFeedback = document.getElementById("portal-feedback");
   document.querySelectorAll("[data-role]").forEach(button => {
     button.addEventListener("click", () => {

@@ -57,10 +57,10 @@ if ($action === 'setup') {
         !in_array($requestedRole, ['academic_admin', 'finance_admin', 'super_admin'], true)) {
         jsonResponse(['error' => 'Choose an administrator sign-in option.'], 422);
     }
-    $statement = $pdo->prepare('SELECT id, password_hash, role FROM mailing_admins WHERE email = ? LIMIT 1');
-    $statement->execute([$email]);
+    $statement = $pdo->prepare('SELECT id, password_hash, role FROM mailing_admins WHERE email = ? AND role = ? LIMIT 1');
+    $statement->execute([$email, $requestedRole]);
     $admin = $statement->fetch();
-    if (!$admin || !password_verify($password, $admin['password_hash']) || $admin['role'] !== $requestedRole) {
+    if (!$admin || !password_verify($password, $admin['password_hash'])) {
         usleep(300000);
         jsonResponse(['error' => 'Email or password is incorrect for the selected administrator role.'], 401);
     }

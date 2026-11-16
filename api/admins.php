@@ -43,7 +43,7 @@ try {
     jsonResponse(['ok' => true, 'id' => (int) database()->lastInsertId()], 201);
 } catch (PDOException $error) {
     if ((string) $error->getCode() === '23000') {
-        jsonResponse(['error' => 'An administrator already uses this email address.'], 409);
+        jsonResponse(['error' => 'An administrator account already exists for this email and role. Use another role or choose a different email.'], 409);
     }
     error_log('Could not create administrator account: ' . $error->getMessage());
     jsonResponse(['error' => 'The administrator account could not be created.'], 500);
