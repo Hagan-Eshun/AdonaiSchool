@@ -12,5 +12,5 @@ return [
     'sender_email' => 'announcements@YOUR_VERIFIED_DOMAIN',
     'sender_name' => 'Adonai International School',
     'site_url' => 'https://YOUR_HTTPS_SCHOOL_DOMAIN',
-    'setup_token' => 'REPLACE_WITH_A_LONG_RANDOM_ONE_TIME_SETUP_TOKEN',
+    'setup_token' => 'REPLACE_WITH_A_RANDOM_STRING',
 ];

@@ -9,8 +9,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let announcements = [];
   let retainedMedia = [];
   const maxMediaCount = 4;
-  const maxMediaFileSize = 10 * 1024 * 1024;
-  const maxMediaTotalSize = 25 * 1024 * 1024;
+  const maxMediaFileSize = 25 * 1024 * 1024;
+  const maxMediaTotalSize = 100 * 1024 * 1024;
 
   function formatDate(value) {
     return new Date(value).toLocaleDateString(undefined, {year:"numeric", month:"short", day:"numeric"});
@@ -203,11 +203,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const totalSize = files.reduce((total, file) => total + file.size, 0);
     const oversized = files.some(file => file.size > maxMediaFileSize);
     const message = oversized
-      ? "Each photo or video must be no larger than 10 MB."
+      ? "Each photo or video must be no larger than 25 MB."
       : count > maxMediaCount
         ? "A post can include up to four photos or videos. Remove an existing file or choose fewer uploads."
         : totalSize > maxMediaTotalSize
-          ? "The combined size of new uploads must be no larger than 25 MB."
+          ? "The combined size of new uploads must be no larger than 100 MB."
           : "";
     if (message) {
       mediaInput.value = "";

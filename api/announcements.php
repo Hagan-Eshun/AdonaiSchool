@@ -22,8 +22,8 @@ $allowedMedia = [
     'video/quicktime' => ['extension' => 'mov', 'kind' => 'video'],
 ];
 $maxMediaCount = 4;
-$maxMediaFileSize = 10 * 1024 * 1024;
-$maxMediaTotalSize = 25 * 1024 * 1024;
+$maxMediaFileSize = 25 * 1024 * 1024;
+$maxMediaTotalSize = 100 * 1024 * 1024;
 
 function announcementMedia(?string $encoded): array
 {
@@ -138,7 +138,7 @@ function announcementUploads(array $allowedMedia, int $maxMediaCount, int $maxMe
         $size = (int) ($files['size'][$index] ?? 0);
         $temporaryPath = (string) ($files['tmp_name'][$index] ?? '');
         if ($size < 1 || $size > $maxMediaFileSize) {
-            jsonResponse(['error' => 'Each photo or video must be no larger than 10 MB.'], 422);
+            jsonResponse(['error' => 'Each photo or video must be no larger than 25 MB.'], 422);
         }
         if (!is_uploaded_file($temporaryPath)) {
             jsonResponse(['error' => 'An uploaded file could not be verified.'], 400);
@@ -151,7 +151,7 @@ function announcementUploads(array $allowedMedia, int $maxMediaCount, int $maxMe
         jsonResponse(['error' => 'A post can include up to four photos or videos.'], 422);
     }
     if ($totalSize > $maxMediaTotalSize) {
-        jsonResponse(['error' => 'The combined photo and video size must be no larger than 25 MB.'], 422);
+        jsonResponse(['error' => 'The combined photo and video size must be no larger than 100 MB.'], 422);
     }
     if ($selected === []) {
         return [];
@@ -309,7 +309,7 @@ try {
     }
     if (announcementMediaSize($media) > $maxMediaTotalSize) {
         removeAnnouncementMedia($newMedia);
-        jsonResponse(['error' => 'The combined photo and video size must be no larger than 25 MB. Remove an existing file before adding another.'], 422);
+        jsonResponse(['error' => 'The combined photo and video size must be no larger than 100 MB. Remove an existing file before adding another.'], 422);
     }
     $encodedMedia = json_encode($media, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 
