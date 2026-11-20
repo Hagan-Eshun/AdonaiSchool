@@ -50,8 +50,14 @@
 .news-announcements .notice-tag-dark{background:#f5efdF;color:#8c6c2d}
 .news-announcements .notice-date{font-size:.63rem}
 .news-announcement-media{display:grid;gap:12px;margin:0;justify-items:start}
+.news-announcement-image-button{display:block;max-width:100%;padding:0;overflow:hidden;border:0;border-radius:9px;background:transparent;cursor:zoom-in}
+.news-announcement-image-button:focus-visible,.news-image-viewer-close:focus-visible{outline:3px solid #3f7dbb;outline-offset:3px}
 .news-announcement-media img,.news-announcement-media video{display:block;width:min(100%,760px);max-height:540px;height:auto;object-fit:contain;object-position:left center;border-radius:9px;background:#f1f3f6}
 .news-announcement-media video{width:min(100%,760px);aspect-ratio:16/9;object-fit:contain}
+.news-image-viewer{position:relative;width:min(1200px,calc(100% - 32px));max-width:none;max-height:calc(100% - 32px);padding:48px 16px 16px;overflow:visible;border:1px solid rgba(255,255,255,.2);border-radius:14px;background:#17151b;box-shadow:0 24px 90px rgba(0,0,0,.4)}
+.news-image-viewer::backdrop{background:rgba(16,12,22,.86);backdrop-filter:blur(5px)}
+.news-image-viewer-image{display:block;width:100%;max-height:calc(100vh - 100px);object-fit:contain}
+.news-image-viewer-close{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:38px;height:38px;border:1px solid rgba(255,255,255,.32);border-radius:50%;background:rgba(255,255,255,.1);color:white;font-size:1.55rem;line-height:1;cursor:pointer}
 .news-announcements .announcement-empty{grid-column:1/-1;margin:0;padding:32px 22px;border:1px dashed #dbe1ec;border-radius:12px;color:#778197;text-align:center;font-size:.88rem}
 @media(max-width:820px){.news-hero{padding-bottom:62px}.news-layout{grid-template-columns:1fr}.calendar-card{max-width:none}.news-feed{min-height:0}}
 @media(max-width:520px){.news-hero{padding:28px 0 52px}.news-kicker{margin-top:42px;font-size:.62rem}.news-hero h1{font-size:clamp(2.7rem,13vw,3.8rem)}.news-section{padding:32px 0 58px}.calendar-card,.news-feed{padding:20px;border-radius:15px}.news-announcements .notice-card{padding:17px}.news-feed-heading h2{font-size:1.55rem}}

@@ -1,6 +1,9 @@
 document.addEventListener("DOMContentLoaded", () => {
   const byId = id => document.getElementById(id);
   const publicContainer = byId("public-announcements");
+  const imageViewer = document.querySelector(".news-image-viewer");
+  const imageViewerImage = imageViewer?.querySelector(".news-image-viewer-image");
+  const imageViewerClose = imageViewer?.querySelector(".news-image-viewer-close");
   const form = byId("announcement-form");
   const list = byId("announcement-list");
   const mediaInput = byId("announcement-media");
@@ -98,7 +101,22 @@ document.addEventListener("DOMContentLoaded", () => {
       const mediaContainer = document.createElement("div");
       mediaContainer.className = "news-announcement-media";
       for (const media of announcement.media) {
-        mediaContainer.append(createMediaElement(media, announcement.title));
+        const element = createMediaElement(media, announcement.title);
+        if (media.kind === "image" && imageViewer && imageViewerImage) {
+          const button = document.createElement("button");
+          button.className = "news-announcement-image-button";
+          button.type = "button";
+          button.setAttribute("aria-label", `View full-size image: ${announcement.title}`);
+          button.addEventListener("click", () => {
+            imageViewerImage.src = media.url;
+            imageViewerImage.alt = element.alt;
+            imageViewer.showModal();
+          });
+          button.append(element);
+          mediaContainer.append(button);
+        } else {
+          mediaContainer.append(element);
+        }
       }
       card.append(mediaContainer);
     }
@@ -288,6 +306,15 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (publicContainer) {
+    if (!imageViewer || !imageViewerImage || !imageViewerClose) {
+      console.error("The full-size announcement image viewer is missing required elements.");
+    } else {
+      imageViewerClose.addEventListener("click", () => imageViewer.close());
+      imageViewer.addEventListener("click", event => {
+        if (event.target === imageViewer) imageViewer.close();
+      });
+    }
+
     loadAnnouncements().catch(error => {
       console.error("Could not load public announcements.", error);
       const message = document.createElement("p");

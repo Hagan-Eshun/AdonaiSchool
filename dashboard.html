@@ -79,18 +79,15 @@
       <nav class="side-nav" aria-label="Administrator navigation">
         <a class="side-link active" href="dashboard.html"><span>▦</span> Overview</a>
         <a class="side-link" href="#students-section"><span>♙</span> Student records <span class="nav-count" id="sidebar-student-count">0</span></a>
-        <a class="side-link" href="#progress-section"><span>▤</span> Progress tracking</a>
-        <a class="side-link" href="#teacher-progress"><span>♧</span> Teacher progress</a>
         <a class="side-link" href="admissions-review.html"><span>✉</span> Admissions enquiries</a>
         <a class="side-link" href="teacher-applications.html"><span>✉</span> Teacher applications</a>
         <a class="side-link" href="worker-applications.html"><span>✉</span> Other worker applications</a>
         <a class="side-link" href="#announcements-section"><span>◉</span> Announcements</a>
         <a class="side-link" href="#mailing-section"><span>✉</span> Email messages</a>
-        <a class="side-link" href="#students-section" data-not-ready="Subjects"><span>▧</span> Subjects</a>
       </nav>
       <div class="sidebar-label sidebar-label-lower">SYSTEM</div>
       <nav class="side-nav">
-        <a class="side-link" href="#settings-section"><span>⚙</span> Settings</a>
+        <a class="side-link" href="#quick-actions"><span>⚙</span> Quick actions</a>
         <a class="side-link" href="finance-dashboard.html" data-super-only hidden><span>₵</span> Finance dashboard</a>
         <a class="side-link" href="super-admin-dashboard.html" data-super-only hidden><span>♙</span> Super administrator</a>
         <a class="side-link" href="index.html"><span>↗</span> View public website</a>
@@ -108,7 +105,7 @@
       <header class="topbar">
         <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Toggle sidebar" aria-expanded="false">☰</button>
         <div class="breadcrumb">Workspace <span>/</span> <strong>Overview</strong></div>
-        <div class="topbar-actions"><span class="current-term">2026 / 2027 · Demo term</span><button class="icon-button" id="export-csv" type="button" title="Export filtered students as CSV" aria-label="Export students">⇩</button><div class="topbar-avatar">AD</div></div>
+        <div class="topbar-actions"><button class="icon-button" id="export-csv" type="button" title="Export filtered students as CSV" aria-label="Export students">⇩</button><div class="topbar-avatar">AD</div></div>
       </header>
 
       <div class="dashboard-content">
@@ -142,47 +139,10 @@
             <select id="status-filter" aria-label="Filter by status"><option value="">All statuses</option><option>Active</option><option>Inactive</option></select>
             <button class="button button-outline button-reset" id="reset-filters" type="button">Reset</button>
           </div>
-          <div class="table-meta"><span id="record-count">Showing 0 students</span><span class="demo-label"><span></span> Demo data</span></div>
+          <div class="table-meta"><span id="record-count">Showing 0 students</span></div>
           <div class="table-wrap"><table><thead><tr><th><input id="select-all" type="checkbox" aria-label="Select visible students"></th><th>STUDENT</th><th>STUDENT ID</th><th>LEVEL / CLASS</th><th>GUARDIAN CONTACT</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="student-table-body"></tbody></table></div>
           <div class="empty-state" id="empty-state" hidden><div class="empty-icon">⌕</div><h3>No students found</h3><p>Try changing your search or filters, or register a new student.</p><button class="button button-outline" id="empty-add-student" type="button">Register a student</button></div>
           <div class="table-footer"><span id="selection-summary">No students selected</span><div class="table-footer-actions"><button class="button button-outline button-small" id="delete-selected" type="button" disabled>Delete selected</button><button class="button button-outline button-small" id="view-all-students" type="button" aria-expanded="false" hidden>View All</button><button class="button button-outline button-small" id="export-visible" type="button">Export CSV</button></div></div>
-        </section>
-
-        <section class="panel progress-tracking-panel" id="progress-section">
-          <div class="panel-heading"><div><div class="eyebrow">LEARNING & TEACHING</div><h2>Progress tracking</h2><p>Track student results and review teaching assignment coverage.</p></div><span class="demo-label"><span></span> Term 1 demo data</span></div>
-          <div class="progress-summary-grid" aria-label="Progress summary">
-            <article><span>Active students with results</span><strong id="progress-student-count">0 / 0</strong></article>
-            <article><span>Average student result</span><strong id="progress-school-average">—</strong></article>
-            <article><span>Teaching assignments</span><strong id="progress-teacher-count">0</strong></article>
-          </div>
-          <div class="progress-subsection">
-            <div class="progress-subsection-heading"><h3>Student academic progress</h3><p>Compare term averages for active students, then review detailed results grouped by class.</p></div>
-            <div class="progress-chart-panel">
-              <div class="progress-chart-heading"><strong>Student term averages</strong><span>Scores by student · 0–100%</span></div>
-              <div class="progress-chart" id="student-progress-chart" aria-label="Student academic progress chart"></div>
-            </div>
-            <div class="progress-results-toolbar">
-              <label for="progress-class-filter">Show class</label>
-              <select id="progress-class-filter" aria-label="Filter student results by class"><option value="">All classes</option></select>
-              <span id="progress-results-count">0 students</span>
-            </div>
-            <div class="table-wrap progress-results-table-wrap">
-              <table class="progress-results-table">
-                <thead><tr><th>STUDENT</th><th>STUDENT ID</th><th>CLASS</th><th>TERM</th><th>SUBJECT RESULTS</th><th>AVERAGE</th></tr></thead>
-                <tbody id="student-progress-list"></tbody>
-              </table>
-            </div>
-            <p class="progress-results-empty" id="progress-results-empty" hidden>No active students are available for this class.</p>
-          </div>
-          <div class="progress-subsection" id="teacher-progress">
-            <div class="progress-subsection-heading"><h3>Teacher assignments & class progress</h3><p>Gradebook coverage is the share of active students in each assigned class with a recorded result for that subject.</p></div>
-            <div class="progress-chart-panel">
-              <div class="progress-chart-heading"><strong>Teacher class averages</strong><span>Class results by assignment · 0–100%</span></div>
-              <div class="progress-chart" id="teacher-progress-chart" aria-label="Teacher class average chart"></div>
-            </div>
-            <div class="progress-card-grid" id="teacher-progress-list"></div>
-          </div>
-          <p class="progress-disclaimer">These student results and teacher assignments are fictional samples for this browser prototype, not official school records. New students show no results until results are connected. For live progress across devices, this dashboard needs a secure shared database and authenticated teacher/admin accounts.</p>
         </section>
 
         <section class="panel announcements-panel" id="announcements-section">
@@ -251,8 +211,8 @@
           </div>
         </section>
 
-        <section class="bottom-grid" id="settings-section">
-          <article class="panel quick-panel"><div class="panel-heading compact"><div><div class="eyebrow">QUICK ACTIONS</div><h2>Manage your school</h2></div></div><div class="quick-links"><button type="button" data-not-ready="Classes"><span class="quick-icon quick-blue">▤</span><span><strong>Manage classes</strong><small>Organise school classes</small></span><b>→</b></button><a href="teacher-management.html"><span class="quick-icon quick-gold">♧</span><span><strong>Manage teachers</strong><small>Accounts and class assignments</small></span><b>→</b></a><a href="admissions-review.html"><span class="quick-icon quick-green">✉</span><span><strong>Admissions enquiries</strong><small>Review submitted enquiries</small></span><b>→</b></a></div></article>
+        <section class="bottom-grid" id="quick-actions">
+          <article class="panel quick-panel"><div class="panel-heading compact"><div><div class="eyebrow">QUICK ACTIONS</div><h2>Manage your school</h2></div></div><div class="quick-links"><a href="teacher-management.html"><span class="quick-icon quick-gold">♧</span><span><strong>Manage teachers</strong><small>Accounts and class assignments</small></span><b>→</b></a><a href="admissions-review.html"><span class="quick-icon quick-green">✉</span><span><strong>Admissions enquiries</strong><small>Review submitted enquiries</small></span><b>→</b></a></div></article>
           <article class="panel system-panel"><div class="panel-heading compact"><div><div class="eyebrow">SYSTEM STATUS</div><h2>Administrator workspace</h2></div><span class="system-indicator">LIVE</span></div><div class="system-row"><span>Student storage</span><strong><span class="system-dot"></span> <span id="admin-storage-status">Checking</span></strong></div><div class="system-row"><span>Authentication</span><strong id="admin-auth-status">Checking</strong></div><div class="system-row"><span>Shared database</span><strong id="admin-database-status">Checking</strong></div><p class="system-note" id="admin-system-note">School records and administrator access are provided by the configured PHP/MySQL service.</p></article>
         </section>
         <footer class="admin-footer"><span>© <span id="current-year"></span> Adonai International School</span><span>Administrator workspace · Secure shared records</span></footer>

@@ -98,7 +98,6 @@ body.admin-body .application-results-toolbar button[hidden]{display:none}
 @media(max-width:650px){body.admin-body .application-results-toolbar{padding:0 16px}}
 body.admin-body .progress-chart-legend{display:flex;align-items:center;gap:7px;margin:0 0 9px;color:#526576;font-size:.68rem;font-weight:600}
 body.admin-body .chart-legend-dot{width:9px;height:9px;border-radius:50%;background:#e8bd3f}
-body.admin-body #teacher-progress-chart .chart-legend-dot{background:#278575}
 body.admin-body .progress-line-chart-wrap{width:100%;overflow:hidden}
 body.admin-body .progress-line-chart{display:block;width:100%;height:auto;min-height:190px;overflow:visible}
 body.admin-body .chart-gridline{stroke:#e5e9ec;stroke-width:1}
@@ -106,9 +105,7 @@ body.admin-body .chart-baseline{stroke:#cfd6da;stroke-width:1}
 body.admin-body .chart-axis-label{fill:#78848d;font:11px 'DM Sans',sans-serif}
 body.admin-body .chart-axis-title{fill:#78848d;font:11px 'DM Sans',sans-serif}
 body.admin-body .chart-series-line{fill:none;stroke:#e8bd3f;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-body.admin-body #teacher-progress-chart .chart-series-line{stroke:#278575}
 body.admin-body .chart-point{fill:#fff;stroke:#e8bd3f;stroke-width:3;cursor:help}
-body.admin-body #teacher-progress-chart .chart-point{stroke:#278575}
 @media(max-width:650px){body.admin-body .progress-line-chart{min-height:150px}body.admin-body .chart-axis-label,body.admin-body .chart-axis-title{font-size:13px}}
 body.admin-body .announcements-panel{margin-top:22px;overflow:hidden}
 body.admin-body .announcement-manager{padding:0 23px 22px}

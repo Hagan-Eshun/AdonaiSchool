@@ -156,51 +156,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
-
-  const portalFeedback = document.getElementById("portal-feedback");
-  document.querySelectorAll("[data-role]").forEach(button => {
-    button.addEventListener("click", () => {
-      if (button.dataset.role === "Administrator") {
-        window.location.href = "dashboard.html";
-        return;
-      }
-      if (button.dataset.role === "Student / Parent") {
-        window.location.href = "student-portal.html";
-        return;
-      }
-      if (button.dataset.role === "Teacher") {
-        window.location.href = "teacher-portal.html";
-        return;
-      }
-      if (!portalFeedback) return;
-      portalFeedback.replaceChildren();
-      const heading = document.createElement("strong");
-      heading.textContent = `${button.dataset.role} portal`;
-      const message = document.createElement("span");
-      message.textContent = "The teacher portal is planned for a later stage. No user has been authenticated.";
-      portalFeedback.append(heading, message);
-    });
-  });
 });
-
-// Fictional term results shared by the student portal and administrator progress views.
-const DEMO_ACADEMICS = {
-  "AD-2026-001": {average:84, term:"Term 1", subjects:[["English Language",86],["Mathematics",89],["Science",82],["Computing",91],["Social Studies",78],["Creative Arts",80]], comment:"Ama has shown good effort and a positive attitude toward learning. Continue practising problem-solving and reading regularly."},
-  "AD-2026-002": {average:77, term:"Term 1", subjects:[["English Language",79],["Mathematics",74],["Integrated Science",81],["Computing",85],["Social Studies",72],["French",71]], comment:"Kojo participates well in class. More consistent revision and completion of assignments will support further progress."},
-  "AD-2026-003": {average:88, term:"Term 1", subjects:[["Language and Literacy",90],["Numeracy",86],["Our World",88],["Creative Activities",89]], comment:"Efua is developing confidence and curiosity in classroom activities. Keep encouraging reading, counting and creative play."},
-  "AD-2026-004": {average:69, term:"Term 1", subjects:[["English Language",71],["Core Mathematics",64],["Integrated Science",70],["Social Studies",73],["Computing",67],["Elective Mathematics",69]], comment:"Kofi should maintain a steady study timetable and seek support in topics that need further practice."},
-  "AD-2026-005": {average:81, term:"Term 1", subjects:[["English Language",83],["Mathematics",85],["Science",79],["Computing",82],["Our World",76]], comment:"Abena is making steady progress. Regular reading and careful checking of written work are encouraged."},
-  "AD-2026-006": {average:74, term:"Term 1", subjects:[["English Language",76],["Mathematics",71],["Integrated Science",75],["Computing",80],["Social Studies",68]], comment:"Yaw is progressing well in practical activities. Focused revision of class notes will help strengthen results."}
-};
-
-const DEMO_TEACHER_ASSIGNMENTS = [
-  {teacher:"Akua Mensah", level:"Early Years", className:"Kindergarten 2", subject:"Language and Literacy"},
-  {teacher:"Daniel Ofori", level:"Primary School", className:"Primary 4", subject:"Science"},
-  {teacher:"Nana Owusu", level:"Primary School", className:"Primary 5", subject:"Mathematics"},
-  {teacher:"Kwame Asante", level:"Junior High School", className:"JHS 1", subject:"Computing"},
-  {teacher:"Esi Boateng", level:"Junior High School", className:"JHS 2", subject:"Integrated Science"},
-  {teacher:"Yaw Addo", level:"Senior High School", className:"SHS 1", subject:"Core Mathematics"}
-];
 
 /* ===== Administrator dashboard behavior ===== */
 (() => {
@@ -214,8 +170,6 @@ const DEMO_TEACHER_ASSIGNMENTS = [
   };
   const avatarClasses = ["", "avatar-gold", "avatar-green", "avatar-violet"];
   const STUDENT_PREVIEW_LIMIT = 5;
-  const PROGRESS_CLASS_PREVIEW_LIMIT = 5;
-  const expandedProgressClasses = new Set();
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => Array.from(document.querySelectorAll(selector));
   const byId = (id) => document.getElementById(id);
@@ -225,17 +179,6 @@ const DEMO_TEACHER_ASSIGNMENTS = [
   let selectedIds = new Set();
   let toastTimeout;
   let csrfToken = "";
-
-  function makeDemoStudents() {
-    return [
-      {id:"AD-2026-001",firstName:"Ama",lastName:"Mensah",dob:"2015-04-18",gender:"Female",level:"Primary School",className:"Primary 5",guardian:"Kwame Mensah",phone:"0240000001",email:"ama.parent@example.com",status:"Active",createdAt:"2026-09-03T09:00:00.000Z"},
-      {id:"AD-2026-002",firstName:"Kojo",lastName:"Owusu",dob:"2012-11-02",gender:"Male",level:"Junior High School",className:"JHS 2",guardian:"Abena Owusu",phone:"0240000002",email:"kojo.parent@example.com",status:"Active",createdAt:"2026-09-05T10:30:00.000Z"},
-      {id:"AD-2026-003",firstName:"Efua",lastName:"Boateng",dob:"2018-07-12",gender:"Female",level:"Early Years",className:"Kindergarten 2",guardian:"Yaw Boateng",phone:"0240000003",email:"efua.parent@example.com",status:"Active",createdAt:"2026-09-06T12:00:00.000Z"},
-      {id:"AD-2026-004",firstName:"Kofi",lastName:"Addo",dob:"2009-02-21",gender:"Male",level:"Senior High School",className:"SHS 1",guardian:"Akosua Addo",phone:"0240000004",email:"",status:"Inactive",createdAt:"2026-09-08T08:15:00.000Z"},
-      {id:"AD-2026-005",firstName:"Abena",lastName:"Asare",dob:"2016-08-30",gender:"Female",level:"Primary School",className:"Primary 4",guardian:"Nana Asare",phone:"0240000005",email:"abena.parent@example.com",status:"Active",createdAt:"2026-09-09T14:20:00.000Z"},
-      {id:"AD-2026-006",firstName:"Yaw",lastName:"Appiah",dob:"2013-01-14",gender:"Male",level:"Junior High School",className:"JHS 1",guardian:"Esi Appiah",phone:"0240000006",email:"yaw.parent@example.com",status:"Active",createdAt:"2026-09-10T11:45:00.000Z"}
-    ];
-  }
 
   async function studentRequest(options = {}) {
     const headers = new Headers(options.headers || {});
@@ -334,205 +277,6 @@ const DEMO_TEACHER_ASSIGNMENTS = [
     byId("sidebar-student-count").textContent = students.length;
   }
 
-  function renderProgressChart(containerId, entries, emptyMessage) {
-    const chart = byId(containerId);
-    const sortedEntries = [...entries].sort((a, b) => {
-      if (a.value === null) return b.value === null ? a.label.localeCompare(b.label) : 1;
-      if (b.value === null) return -1;
-      return a.value - b.value || a.label.localeCompare(b.label);
-    });
-    const axis = `<div class="progress-chart-axis" aria-hidden="true"><span></span><div class="progress-chart-axis-track"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div><span></span></div>`;
-    const rows = sortedEntries.map(entry => {
-      const value = entry.value === null ? null : Math.max(0, Math.min(100, entry.value));
-      const detail = entry.detail ? `<small>${escapeHtml(entry.detail)}</small>` : "";
-      return `<div class="progress-chart-row${value === null ? " progress-chart-row-unavailable" : ""}">
-        <div class="progress-chart-label"><strong>${escapeHtml(entry.label)}</strong>${detail}</div>
-        <div class="progress-chart-track" role="img" aria-label="${escapeHtml(entry.label)}: ${value === null ? "no results recorded" : `${value}%`}" title="${value === null ? "No results recorded" : `${value}%`}">
-          ${value === null ? "" : `<span style="width:${value}%"></span>`}
-        </div>
-        <strong class="progress-chart-value">${value === null ? "—" : `${value}%`}</strong>
-      </div>`;
-    }).join("");
-    chart.innerHTML = sortedEntries.length
-      ? `${axis}<div class="progress-chart-rows">${rows}</div>`
-      : `<p class="progress-chart-empty">${escapeHtml(emptyMessage)}</p>`;
-  }
-
-  function renderProgressLineChart(containerId, entries, emptyMessage) {
-    const chart = byId(containerId);
-    const points = entries.filter(entry => Number.isFinite(entry.value))
-      .map(entry => ({...entry, value: Math.max(0, Math.min(100, entry.value))}));
-    if (!points.length) {
-      chart.innerHTML = `<p class="progress-chart-empty">${escapeHtml(emptyMessage)}</p>`;
-      return;
-    }
-    const width = 760, height = 300, left = 54, right = 18, top = 18, bottom = 42;
-    const plotWidth = width - left - right, plotHeight = height - top - bottom;
-    const x = index => points.length === 1 ? left + plotWidth / 2 : left + index * plotWidth / (points.length - 1);
-    const y = value => top + (100 - value) * plotHeight / 100;
-    const coords = points.map((point, index) => ({x:x(index), y:y(point.value), ...point}));
-    const path = coords.slice(0, -1).map((point, index) => {
-      const next = coords[index + 1], mid = (point.x + next.x) / 2;
-      return `${index ? "" : `M ${point.x} ${point.y} `}C ${mid} ${point.y}, ${mid} ${next.y}, ${next.x} ${next.y}`;
-    }).join(" ");
-    const grid = [0, 20, 40, 60, 80, 100].map(value => {
-      const yy = y(value);
-      return `<g><line x1="${left}" y1="${yy}" x2="${width-right}" y2="${yy}" class="chart-gridline"/><text x="${left-10}" y="${yy+4}" text-anchor="end" class="chart-axis-label">${value}%</text></g>`;
-    }).join("");
-    const tickIndexes = points.length <= 7 ? points.map((_, index) => index) : [0, Math.round((points.length-1)/4), Math.round((points.length-1)/2), Math.round((points.length-1)*3/4), points.length-1].filter((index, i, all) => all.indexOf(index) === i);
-    const ticks = tickIndexes.map(index => `<text x="${x(index)}" y="${height-13}" text-anchor="middle" class="chart-axis-label">${index+1}</text>`).join("");
-    const marks = coords.map(point => `<circle cx="${point.x}" cy="${point.y}" r="4.5" class="chart-point"><title>${escapeHtml(point.label)} — ${point.value}%${point.detail ? ` · ${escapeHtml(point.detail)}` : ""}</title></circle>`).join("");
-    const isStudent = containerId === "student-progress-chart";
-    const seriesLabel = isStudent ? "Term 1 student average" : "Teacher class average";
-    chart.innerHTML = `<div class="progress-chart-legend"><span class="chart-legend-dot"></span>${seriesLabel}</div>
-      <div class="progress-line-chart-wrap"><svg class="progress-line-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(seriesLabel)} by record, from 0 to 100 percent">
-        ${grid}<line x1="${left}" y1="${top+plotHeight}" x2="${width-right}" y2="${top+plotHeight}" class="chart-baseline"/>
-        ${path ? `<path d="${path}" class="chart-series-line"/>` : ""}${marks}${ticks}
-        <text x="${left + plotWidth/2}" y="${height-1}" text-anchor="middle" class="chart-axis-title">${isStudent ? "Student" : "Teacher assignment"} number</text>
-      </svg></div>`;
-  }
-
-  function renderProgress() {
-    const studentsWithResults = students.filter(student => {
-      const results = DEMO_ACADEMICS[student.id];
-      return student.status === "Active" && results && Number.isFinite(results.average);
-    });
-    const schoolAverage = studentsWithResults.length
-      ? Math.round(studentsWithResults.reduce((total, student) => total + DEMO_ACADEMICS[student.id].average, 0) / studentsWithResults.length)
-      : null;
-    byId("progress-student-count").textContent = `${studentsWithResults.length} / ${students.filter(student => student.status === "Active").length}`;
-    byId("progress-school-average").textContent = schoolAverage === null ? "—" : `${schoolAverage}%`;
-    byId("progress-teacher-count").textContent = DEMO_TEACHER_ASSIGNMENTS.length;
-
-    renderProgressLineChart("student-progress-chart", students.filter(student => student.status === "Active").map(student => {
-      const result = DEMO_ACADEMICS[student.id];
-      return {
-        label: `${student.firstName} ${student.lastName}`,
-        detail: `${student.level} · ${student.className} · ${student.status}`,
-        value: result && Number.isFinite(result.average) ? result.average : null
-      };
-    }), "No student records are available to chart.");
-
-    const studentList = byId("student-progress-list");
-    const progressClassFilter = byId("progress-class-filter");
-    const selectedProgressClass = progressClassFilter.value;
-    const activeStudents = students.filter(student => student.status === "Active");
-    const classGroups = new Map();
-    activeStudents.forEach(student => {
-      const key = JSON.stringify([student.level, student.className]);
-      if (!classGroups.has(key)) classGroups.set(key, {level:student.level, className:student.className});
-    });
-    const orderedClasses = [...classGroups.entries()].sort((a, b) => {
-      const levelOrder = LEVELS.indexOf(a[1].level) - LEVELS.indexOf(b[1].level);
-      if (levelOrder) return levelOrder;
-      return (CLASS_MAP[a[1].level] || []).indexOf(a[1].className) -
-        (CLASS_MAP[b[1].level] || []).indexOf(b[1].className);
-    });
-    progressClassFilter.replaceChildren(new Option("All classes", ""));
-    orderedClasses.forEach(([key, group]) => {
-      progressClassFilter.add(new Option(`${group.className} · ${group.level}`, key));
-    });
-    if (classGroups.has(selectedProgressClass)) progressClassFilter.value = selectedProgressClass;
-    const filteredStudents = activeStudents.filter(student =>
-      !progressClassFilter.value || JSON.stringify([student.level, student.className]) === progressClassFilter.value
-    ).sort((a, b) => {
-      const levelOrder = LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level);
-      if (levelOrder) return levelOrder;
-      const classOrder = (CLASS_MAP[a.level] || []).indexOf(a.className) -
-        (CLASS_MAP[b.level] || []).indexOf(b.className);
-      return classOrder || `${a.lastName} ${a.firstName}`.localeCompare(`${b.lastName} ${b.firstName}`);
-    });
-    const studentsByClass = new Map();
-    filteredStudents.forEach(student => {
-      const classKey = JSON.stringify([student.level, student.className]);
-      if (!studentsByClass.has(classKey)) studentsByClass.set(classKey, []);
-      studentsByClass.get(classKey).push(student);
-    });
-    const allClassesSelected = !progressClassFilter.value;
-    let rows = "";
-    studentsByClass.forEach((classStudents, classKey) => {
-      const [level, className] = JSON.parse(classKey);
-      const isExpanded = expandedProgressClasses.has(classKey);
-      const visibleStudents = allClassesSelected && !isExpanded
-        ? classStudents.slice(0, PROGRESS_CLASS_PREVIEW_LIMIT)
-        : classStudents;
-      rows += `<tr class="progress-results-group"><th colspan="6">${escapeHtml(level)} · ${escapeHtml(className)} <span>${classStudents.length} students</span></th></tr>`;
-      rows += visibleStudents.map(student => {
-        const result = DEMO_ACADEMICS[student.id];
-        const hasResult = result && Number.isFinite(result.average);
-        const subjects = hasResult
-          ? `<details class="progress-subject-details"><summary>View ${result.subjects.length} subject results</summary><ul>${result.subjects.map(([subject, score]) =>
-            `<li><span>${escapeHtml(subject)}</span><strong>${escapeHtml(score)}%</strong></li>`
-          ).join("")}</ul><p>${escapeHtml(result.comment)}</p></details>`
-          : '<span class="progress-results-unavailable">No results recorded</span>';
-        return `<tr>
-          <td><strong>${escapeHtml(student.firstName)} ${escapeHtml(student.lastName)}</strong></td>
-          <td>${escapeHtml(student.id)}</td>
-          <td>${escapeHtml(student.className)}</td>
-          <td>${hasResult ? escapeHtml(result.term) : "—"}</td>
-          <td>${subjects}</td>
-          <td>${hasResult ? `<strong class="progress-results-average">${escapeHtml(result.average)}%</strong>` : "—"}</td>
-        </tr>`;
-      }).join("");
-      if (allClassesSelected && classStudents.length > PROGRESS_CLASS_PREVIEW_LIMIT) {
-        rows += `<tr class="progress-results-view-all"><td colspan="6"><button type="button" class="progress-results-view-all-button" data-progress-class="${escapeHtml(classKey)}">${isExpanded ? "Show fewer" : `View all ${classStudents.length} students`}</button></td></tr>`;
-      }
-    });
-    studentList.innerHTML = rows;
-    for (const classKey of expandedProgressClasses) {
-      if (!studentsByClass.has(classKey)) expandedProgressClasses.delete(classKey);
-    }
-    byId("progress-results-count").textContent = `${filteredStudents.length} active student${filteredStudents.length === 1 ? "" : "s"}`;
-    byId("progress-results-empty").hidden = filteredStudents.length > 0;
-    studentList.closest(".progress-results-table-wrap").hidden = filteredStudents.length === 0;
-    studentList.onclick = event => {
-      const button = event.target.closest("[data-progress-class]");
-      if (!button) return;
-      const classKey = button.dataset.progressClass;
-      if (expandedProgressClasses.has(classKey)) expandedProgressClasses.delete(classKey);
-      else expandedProgressClasses.add(classKey);
-      renderProgress();
-    };
-
-    const teacherList = byId("teacher-progress-list");
-    const teacherProgress = DEMO_TEACHER_ASSIGNMENTS.map(assignment => {
-      const classStudents = students.filter(student =>
-        student.status === "Active" && student.level === assignment.level && student.className === assignment.className
-      );
-      const results = classStudents.map(student => {
-        const result = DEMO_ACADEMICS[student.id];
-        const subjectResult = result && result.subjects.find(([subject]) => subject === assignment.subject);
-        return subjectResult ? subjectResult[1] : null;
-      }).filter(Number.isFinite);
-      const completion = classStudents.length ? Math.round(results.length / classStudents.length * 100) : 0;
-      const average = results.length ? Math.round(results.reduce((total, score) => total + score, 0) / results.length) : null;
-      const summary = classStudents.length
-        ? `${results.length} of ${classStudents.length} active student${classStudents.length === 1 ? "" : "s"} assessed`
-        : "No active students in this class";
-      return {
-        teacher: assignment.teacher,
-        subject: assignment.subject,
-        className: assignment.className,
-        studentCount: classStudents.length,
-        completion,
-        average,
-        summary
-      };
-    });
-    renderProgressLineChart("teacher-progress-chart", teacherProgress.map(progress => ({
-      label: progress.teacher,
-      detail: `${progress.subject} · ${progress.className}`,
-      value: progress.studentCount ? progress.average : null
-    })), "No teacher assignments are available to chart.");
-    teacherList.innerHTML = teacherProgress.map(progress => {
-      return `<article class="progress-card teacher-progress-card">
-        <div class="progress-card-heading"><div><h4>${escapeHtml(progress.teacher)}</h4><p>${escapeHtml(progress.subject)} · ${escapeHtml(progress.className)}</p></div><span class="progress-state">${progress.average === null ? "Awaiting results" : `${progress.average}% class average`}</span></div>
-        <div class="progress-bar" role="img" aria-label="Gradebook ${progress.completion} percent complete"><span style="width:${progress.completion}%"></span></div>
-        <div class="progress-meta"><span>${escapeHtml(progress.summary)}</span><span>${progress.completion}% gradebook coverage</span></div>
-      </article>`;
-    }).join("");
-  }
-
   function getFilteredStudents() {
     const query = byId("student-search").value.trim().toLowerCase();
     const level = byId("level-filter").value;
@@ -582,7 +326,6 @@ const DEMO_TEACHER_ASSIGNMENTS = [
     byId("selection-summary").textContent = selectedIds.size ? `${selectedIds.size} student${selectedIds.size === 1 ? "" : "s"} selected` : "No students selected";
     byId("delete-selected").disabled = selectedIds.size === 0;
     renderStats();
-    renderProgress();
   }
 
   function refreshFilters() {
@@ -769,7 +512,6 @@ const DEMO_TEACHER_ASSIGNMENTS = [
         renderTable();
       });
     });
-    byId("progress-class-filter").addEventListener("change", renderProgress);
     byId("reset-filters").addEventListener("click", resetFilters);
     ["add-student-top","empty-add-student"].forEach(id => byId(id).addEventListener("click", () => openModal()));
     byId("close-modal").addEventListener("click", closeModal);
@@ -823,21 +565,11 @@ const DEMO_TEACHER_ASSIGNMENTS = [
       const open = sidebar.classList.toggle("open");
       byId("sidebar-toggle").setAttribute("aria-expanded", String(open));
     });
-    $$(".side-link[data-not-ready], [data-not-ready]").forEach(button => {
-      button.addEventListener("click", event => {
-        if (button.tagName === "A") event.preventDefault();
-        showToast(`${button.dataset.notReady} management will be added in a later stage.`);
+    $$(".side-link[href^='#']").forEach(link => {
+      link.addEventListener("click", () => {
         byId("sidebar").classList.remove("open");
         byId("sidebar-toggle").setAttribute("aria-expanded", "false");
       });
-    });
-    $$(".side-link[href^='#']").forEach(link => {
-      if (!link.dataset.notReady) {
-        link.addEventListener("click", () => {
-          byId("sidebar").classList.remove("open");
-          byId("sidebar-toggle").setAttribute("aria-expanded", "false");
-        });
-      }
     });
   }
 
@@ -867,122 +599,4 @@ const DEMO_TEACHER_ASSIGNMENTS = [
   }
 
   document.addEventListener("DOMContentLoaded", init);
-})();
-
-
-/* ===== Student portal behavior ===== */
-(() => {
-  "use strict";
-  const STUDENTS_KEY = "adonai_demo_students_v1";
-  const $ = (id) => document.getElementById(id);
-  let currentStudent = null;
-  let toastTimer;
-
-  // Fictional demonstration data only. Replace with protected server data in production.
-  const DEMO_FEES = {
-    "AD-2026-001": {total:3200,paid:2400,items:[["Tuition",2200,1800,"2026-09-05"],["Learning materials",450,450,"2026-09-05"],["Activities and ICT",550,150,"2026-09-10"]]},
-    "AD-2026-002": {total:3600,paid:3000,items:[["Tuition",2500,2200,"2026-09-05"],["Learning materials",500,500,"2026-09-05"],["Activities and ICT",600,300,"2026-09-11"]]},
-    "AD-2026-003": {total:2800,paid:2800,items:[["Tuition",1900,1900,"2026-09-04"],["Learning materials",400,400,"2026-09-04"],["Activities and ICT",500,500,"2026-09-04"]]},
-    "AD-2026-004": {total:4500,paid:2500,items:[["Tuition",3100,1600,"2026-09-06"],["Learning materials",600,400,"2026-09-06"],["Activities and ICT",800,500,"2026-09-12"]]},
-    "AD-2026-005": {total:3200,paid:2000,items:[["Tuition",2200,1400,"2026-09-07"],["Learning materials",450,300,"2026-09-07"],["Activities and ICT",550,300,"2026-09-13"]]},
-    "AD-2026-006": {total:3500,paid:2700,items:[["Tuition",2400,2000,"2026-09-07"],["Learning materials",500,400,"2026-09-07"],["Activities and ICT",600,300,"2026-09-13"]]}
-  };
-  const money = amount => `GH₵ ${Number(amount || 0).toLocaleString("en-GH", {minimumFractionDigits:2, maximumFractionDigits:2})}`;
-  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const gradeFor = score => score >= 80 ? "A" : score >= 70 ? "B" : score >= 60 ? "C" : score >= 50 ? "D" : "E";
-  const studentsFromStorage = () => {
-    // Seed the same fictional starter records if the administrator dashboard has not been opened yet.
-    const starterRecords = [
-      {id:"AD-2026-001",firstName:"Ama",lastName:"Mensah",dob:"2015-04-18",level:"Primary School",className:"Primary 5",status:"Active"},
-      {id:"AD-2026-002",firstName:"Kojo",lastName:"Owusu",dob:"2012-11-02",level:"Junior High School",className:"JHS 2",status:"Active"},
-      {id:"AD-2026-003",firstName:"Efua",lastName:"Boateng",dob:"2018-07-12",level:"Early Years",className:"Kindergarten 2",status:"Active"},
-      {id:"AD-2026-004",firstName:"Kofi",lastName:"Addo",dob:"2009-02-21",level:"Senior High School",className:"SHS 1",status:"Inactive"},
-      {id:"AD-2026-005",firstName:"Abena",lastName:"Asare",dob:"2016-08-30",level:"Primary School",className:"Primary 4",status:"Active"},
-      {id:"AD-2026-006",firstName:"Yaw",lastName:"Appiah",dob:"2013-01-14",level:"Junior High School",className:"JHS 1",status:"Active"}
-    ];
-    try {
-      const stored = localStorage.getItem(STUDENTS_KEY);
-      if (stored === null) { localStorage.setItem(STUDENTS_KEY, JSON.stringify(starterRecords)); return starterRecords; }
-      const data = JSON.parse(stored);
-      return Array.isArray(data) ? data : [];
-    } catch { return starterRecords; }
-  };
-  function showToast(message) { const toast = $("toast"); toast.textContent = message; toast.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 2600); }
-  function signIn(event) {
-    event.preventDefault();
-    const id = $("student-id").value.trim().toUpperCase();
-    const dob = $("student-dob").value;
-    const student = studentsFromStorage().find(s => String(s.id || "").toUpperCase() === id && s.dob === dob && s.status !== "Inactive");
-    if (!student) { $("login-error").textContent = "We could not verify those details. Check the student ID and date of birth, or contact the school office."; return; }
-    currentStudent = student;
-    $("login-error").textContent = "";
-    $("login-wrap").classList.add("hidden"); $("student-app").classList.remove("hidden"); $("detail-view").classList.add("hidden"); $("sign-out").classList.remove("hidden");
-    renderDashboard(); showToast("Signed in to the demo student portal.");
-  }
-  function resultData() { return DEMO_ACADEMICS[currentStudent.id] || {average:null,term:"No results published",subjects:[],comment:"No report comment is available yet."}; }
-  function feeData() { return DEMO_FEES[currentStudent.id] || {total:0,paid:0,items:[]}; }
-  function reportCount() { return resultData().subjects.length ? 1 : 0; }
-  function renderDashboard() {
-    const academic = resultData(), fees = feeData(), balance = Math.max(0, fees.total - fees.paid), pct = fees.total ? Math.min(100, Math.round(fees.paid / fees.total * 100)) : 0;
-    $("student-first-name").textContent = currentStudent.firstName;
-    $("student-full-name").textContent = `${currentStudent.firstName} ${currentStudent.lastName}`;
-    $("student-meta").textContent = `${currentStudent.id} · ${currentStudent.className}`;
-    $("student-initials").textContent = `${currentStudent.firstName[0] || "S"}${currentStudent.lastName[0] || "T"}`.toUpperCase();
-    $("stat-average").textContent = academic.average == null ? "—" : `${academic.average}%`;
-    $("stat-average-note").textContent = academic.average == null ? "No published results" : `Latest available · ${academic.term}`;
-    $("stat-total-fees").textContent = money(fees.total); $("stat-paid").textContent = money(fees.paid); $("stat-fees-note").textContent = `${pct}% of current term fees recorded`;
-    $("stat-reports").textContent = reportCount(); $("fee-balance").textContent = money(balance); $("fee-progress").style.width = `${pct}%`;
-    $("fee-paid-percent").textContent = `${pct}% paid`; $("fee-remaining-label").textContent = `Remaining: ${money(balance)}`;
-    $("recent-results").innerHTML = academic.subjects.length ? academic.subjects.slice(0,4).map(([subject,score]) => `<tr><td>${escapeHtml(subject)}</td><td>${score}%</td><td><span class="grade-pill">${gradeFor(score)}</span></td></tr>`).join("") : `<tr><td colspan="3">No results have been published yet.</td></tr>`;
-    $("report-preview").innerHTML = reportCount() ? reportItem(`${academic.term} Academic Report`, `${currentStudent.className} · Academic year 2026/2027`, "open-report") : `<p class="muted">Your report card will appear here when results are published.</p>`;
-    document.querySelectorAll("[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === "overview"));
-    $("page-heading").textContent = "Student overview"; $("crumb-current").textContent = "Overview";
-  }
-  function reportItem(title, subtitle, action) { return `<div class="report-item"><div class="report-icon">▧</div><div class="report-info"><strong>${escapeHtml(title)}</strong><small>${escapeHtml(subtitle)}</small></div><button class="outline-btn" data-action="${action}">View report</button></div>`; }
-  function setDetail(title, crumb, html, view) {
-    $("student-app").classList.add("hidden"); $("detail-view").classList.remove("hidden"); $("detail-view").innerHTML = html;
-    $("page-heading").textContent = title; $("crumb-current").textContent = crumb;
-    document.querySelectorAll("[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === view));
-    window.scrollTo({top:0,behavior:"smooth"});
-  }
-  function renderResults() {
-    const data = resultData();
-    const rows = data.subjects.map(([subject,score]) => `<tr><td>${escapeHtml(subject)}</td><td>${score}</td><td>${gradeFor(score)}</td><td><span class="grade-pill">Published</span></td></tr>`).join("");
-    setDetail("Academic results","Academic results",`<div class="detail-header"><div><div class="eyebrow">ACADEMIC RECORD</div><h2>${escapeHtml(data.term)} results</h2><p>Student: ${escapeHtml(currentStudent.firstName + " " + currentStudent.lastName)} · ${escapeHtml(currentStudent.className)}</p></div><div class="detail-actions"><button class="outline-btn" data-action="overview">← Overview</button><button class="report-print" data-action="print-results">Print results</button></div></div><div class="fee-ledger"><div class="ledger-box"><span>Overall average</span><strong>${data.average == null ? "—" : data.average + "%"}</strong></div><div class="ledger-box"><span>Subjects published</span><strong>${data.subjects.length}</strong></div><div class="ledger-box"><span>Term</span><strong>${escapeHtml(data.term)}</strong></div></div><article class="detail-card"><h3>Subject performance</h3><div class="table-scroll"><table><thead><tr><th>Subject</th><th>Score (%)</th><th>Grade</th><th>Status</th></tr></thead><tbody>${rows || `<tr><td colspan="4">No results published yet.</td></tr>`}</tbody></table></div></article><div class="mini-note">Grades and scores displayed here are fictional sample data for interface testing. Official results must come from the school’s approved records.</div>`,"results");
-  }
-  function renderFees() {
-    const fees = feeData(), balance = Math.max(0,fees.total-fees.paid);
-    const rows = fees.items.map(([name,total,paid,date]) => `<tr><td>${escapeHtml(name)}</td><td>${money(total)}</td><td>${money(paid)}</td><td>${money(Math.max(0,total-paid))}</td><td>${paid >= total ? '<span class="status-paid">Paid</span>' : '<span class="status-due">Part-paid</span>'}</td><td>${escapeHtml(date)}</td></tr>`).join("");
-    setDetail("School fees","School fees",`<div class="detail-header"><div><div class="eyebrow">ACCOUNTS SUMMARY</div><h2>School fees</h2><p>Review fee charges and payments recorded for the current term.</p></div><button class="outline-btn" data-action="overview">← Overview</button></div><div class="fee-ledger"><div class="ledger-box"><span>Total fees</span><strong>${money(fees.total)}</strong></div><div class="ledger-box"><span>Amount paid</span><strong>${money(fees.paid)}</strong></div><div class="ledger-box"><span>Outstanding balance</span><strong>${money(balance)}</strong></div></div><article class="detail-card"><h3>Fee breakdown and payment record</h3><div class="table-scroll"><table><thead><tr><th>Fee item</th><th>Charged</th><th>Paid</th><th>Balance</th><th>Status</th><th>Last record date</th></tr></thead><tbody>${rows || '<tr><td colspan="6">No fee records are available.</td></tr>'}</tbody></table></div></article><div class="notice-banner"><span class="notice-icon">i</span><div><strong>Payments are not made through this demo portal</strong><p>This page displays sample account records only. For payment instructions, receipts or corrections, contact the school accounts office.</p></div></div>`,"fees");
-  }
-  function reportMarkup() {
-    const academic = resultData();
-    return `<div class="report-sheet"><div class="report-school"><div class="brand-mark">A<span>+</span></div><h2>ADONAI INTERNATIONAL SCHOOL</h2><p>STUDENT ACADEMIC REPORT · 2026/2027</p></div><div class="report-meta"><div><span>Student name:</span><br><strong>${escapeHtml(currentStudent.firstName + " " + currentStudent.lastName)}</strong></div><div><span>Student ID:</span><br><strong>${escapeHtml(currentStudent.id)}</strong></div><div><span>Class:</span><br><strong>${escapeHtml(currentStudent.className)}</strong></div><div><span>Reporting period:</span><br><strong>${escapeHtml(academic.term)}</strong></div></div><table><thead><tr><th>Subject</th><th>Score (%)</th><th>Grade</th><th>Teacher's note</th></tr></thead><tbody>${academic.subjects.map(([subject,score])=>`<tr><td>${escapeHtml(subject)}</td><td>${score}</td><td>${gradeFor(score)}</td><td>${score>=80?"Very good":score>=70?"Good progress":"Keep practising"}</td></tr>`).join("") || '<tr><td colspan="4">No results published.</td></tr>'}</tbody></table><div class="report-meta"><div><span>Overall average:</span><br><strong>${academic.average == null ? "—" : academic.average + "%"}</strong></div><div><span>Academic status:</span><br><strong>${academic.average == null ? "Pending" : academic.average >= 50 ? "Satisfactory" : "Needs support"}</strong></div></div><div class="report-comment"><strong>Class teacher's comment</strong>${escapeHtml(academic.comment)}</div><p style="font-size:10px;color:#8995a7;margin-top:22px">This is a sample report generated by a frontend prototype and is not an official school document.</p></div>`;
-  }
-  function renderReports() {
-    const academic = resultData();
-    setDetail("Report cards","Report cards",`<div class="detail-header"><div><div class="eyebrow">REPORT FILES</div><h2>My report cards</h2><p>View a sample report card and print it for testing.</p></div><button class="outline-btn" data-action="overview">← Overview</button></div><div class="detail-card"><div class="panel-heading"><div><h3>Available reports</h3><p>Published reports for this demo account</p></div></div>${reportCount() ? reportItem(`${academic.term} Academic Report`,`${currentStudent.className} · Academic year 2026/2027`,"open-report") : '<p class="muted">No report cards are available yet.</p>'}</div><div id="report-document"></div><div class="mini-note">“Report filing” is represented here as access to report cards. Uploading or filing official school reports should be handled through a secure administrator/teacher workflow in the backend version.</div>`,"reports");
-  }
-  function openReport() {
-    const holder = $("report-document");
-    if (holder) { holder.innerHTML = `<div class="detail-card"><div class="detail-header"><div><h2>Academic report preview</h2><p>Use print to save a PDF from your browser.</p></div><button class="report-print" data-action="print-report">Print / Save PDF</button></div>${reportMarkup()}</div>`; holder.scrollIntoView({behavior:"smooth",block:"start"}); }
-    else { renderReports(); setTimeout(openReport,0); }
-  }
-  function go(view) { if (!currentStudent) return; if (view === "overview") { $("detail-view").classList.add("hidden"); $("student-app").classList.remove("hidden"); renderDashboard(); } else if (view === "results") renderResults(); else if (view === "fees") renderFees(); else if (view === "reports") renderReports(); }
-  function signOut() { currentStudent = null; $("student-app").classList.add("hidden"); $("detail-view").classList.add("hidden"); $("login-wrap").classList.remove("hidden"); $("sign-out").classList.add("hidden"); $("login-form").reset(); $("login-error").textContent = ""; $("page-heading").textContent = "Student overview"; $("crumb-current").textContent = "Overview"; document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view==="overview")); }
-  document.addEventListener("DOMContentLoaded", () => {
-    if (!$("login-form")) return;
-    $("current-year").textContent = new Date().getFullYear();
-    $("login-form").addEventListener("submit", signIn); $("sign-out").addEventListener("click", signOut);
-    document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>go(button.dataset.view)));
-    document.addEventListener("click", event => {
-      const goButton = event.target.closest("[data-go]"); if (goButton) { go(goButton.dataset.go); return; }
-      const actionButton = event.target.closest("[data-action]"); if (actionButton) {
-        const action = actionButton.dataset.action;
-        if (action === "overview") go("overview"); else if (action === "open-report") openReport(); else if (action === "print-report") window.print(); else if (action === "print-results") window.print();
-      }
-    });
-    $("mobile-menu").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
-    document.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>$("sidebar").classList.remove("open")));
-  });
 })();
