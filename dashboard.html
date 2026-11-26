@@ -29,8 +29,8 @@
       <p class="mailing-status" id="mailing-status" role="status" aria-live="polite">Checking administrator access…</p>
       <form class="mailing-access-form" id="mailing-setup-form" hidden>
         <h3>Set up the first administrator</h3>
-        <p>The first account is the Super Administrator. Use the one-time setup token configured on the server.</p>
-        <label for="mailing-setup-token">One-time setup token</label><input id="mailing-setup-token" name="setupToken" type="password" autocomplete="off" required>
+        <p>The first account is the Super Administrator. Use the setup token configured on the server.</p>
+        <label for="mailing-setup-token">Setup token</label><input id="mailing-setup-token" name="setupToken" type="password" autocomplete="off" required>
         <label for="mailing-setup-email">Administrator email</label><input id="mailing-setup-email" name="email" type="email" autocomplete="email" required>
         <label for="mailing-setup-password">Password</label><input id="mailing-setup-password" name="password" type="password" minlength="12" maxlength="200" autocomplete="new-password" required>
         <button class="button" type="submit">Create Super Administrator</button>
@@ -115,7 +115,7 @@
             <div class="recruitment-metrics">
               <a class="recruitment-metric" href="admissions-review.html"><span class="metric-label application-label">▣ <span>Student admissions</span></span><strong>Review</strong><small>View parent and learner enquiries <span aria-hidden="true">→</span></small></a>
               <a class="recruitment-metric" href="teacher-applications.html"><span class="metric-label application-label">▣ <span>Application pipeline</span></span><strong id="teacher-application-total">0</strong><small>View applications, shortlist, interviews and decisions <span aria-hidden="true">→</span></small></a>
-              <a class="recruitment-metric" href="worker-applications.html"><span class="metric-label application-label">▣ <span>Other worker roles</span></span><strong>Review</strong><small>Review non-teaching job applications <span aria-hidden="true">→</span></small></a>
+              <a class="recruitment-metric" href="worker-applications.html"><span class="metric-label application-label">▣ <span>Other worker roles</span></span><strong>Review</strong><small>Review applications for other school roles <span aria-hidden="true">→</span></small></a>
             </div>
           </article>
         </section>
@@ -127,7 +127,7 @@
         <section class="stat-cards" aria-label="School statistics">
           <article class="stat-card"><div class="stat-top"><span>Total students</span><span class="stat-icon blue">♙</span></div><strong id="stat-total">0</strong><div class="stat-foot"><label class="stat-select-label" for="stat-scope-filter">Show</label><select class="stat-select" id="stat-scope-filter" aria-label="Show total students by level or class"><option value="all">All levels</option></select></div></article>
           <article class="stat-card"><div class="stat-top"><span id="stat-status-title">Active students</span><span class="stat-icon green" id="stat-status-icon">✓</span></div><strong id="stat-status">0</strong><div class="stat-foot"><label class="stat-select-label" for="stat-status-filter">Show</label><select class="stat-select" id="stat-status-filter" aria-label="Show active or inactive student total"><option value="Active">Active</option><option value="Inactive">Inactive</option></select><span>Student total</span></div></article>
-          <article class="stat-card"><div class="stat-top"><span>School levels</span><span class="stat-icon gold">◇</span></div><strong id="stat-levels">4</strong><div class="stat-foot"><span class="stat-pill gold-pill">Multi-level</span><span>Configured categories</span></div></article>
+          <article class="stat-card"><div class="stat-top"><span>School levels</span><span class="stat-icon gold">◇</span></div><strong id="stat-levels">4</strong><div class="stat-foot"><span class="stat-pill gold-pill">Multiple levels</span><span>Configured categories</span></div></article>
         </section>
 
         <section class="panel student-panel" id="students-section">
@@ -173,7 +173,7 @@
               <div class="mailing-workspace-top"><p>Signed in to the secure mailing workspace.</p><button class="button button-outline" id="mailing-logout" type="button">Sign out</button></div>
               <div class="mailing-columns">
                 <section class="mailing-subpanel" aria-labelledby="mailing-contacts-heading">
-                  <div class="mailing-subheading"><div><h3 id="mailing-contacts-heading">Recipient directory</h3><p>Student and parent addresses sync from consented student records. Add teacher and non-teaching staff addresses here.</p></div></div>
+                  <div class="mailing-subheading"><div><h3 id="mailing-contacts-heading">Recipient directory</h3><p>Student and parent addresses sync from consented student records. Add teacher and support staff addresses here.</p></div></div>
                   <form id="mailing-contact-form">
                     <input type="hidden" id="mailing-contact-id">
                     <label for="mailing-contact-name">Name</label><input id="mailing-contact-name" name="name" maxlength="120" required>
@@ -181,7 +181,7 @@
                     <label for="mailing-contact-category">Group</label>
                     <select id="mailing-contact-category" name="category" required>
                       <option value="student">Student</option><option value="parent">Parent / guardian</option>
-                      <option value="teacher">Teacher</option><option value="non_teaching">Non-teaching staff</option>
+                      <option value="teacher">Teacher</option><option value="non_teaching">Support staff</option>
                     </select>
                     <label class="mailing-consent"><input id="mailing-contact-consent" type="checkbox" required><span>This person has agreed to receive school messages.</span></label>
                     <div class="mailing-form-actions"><button class="button" id="mailing-contact-save" type="submit">Add recipient</button><button class="button button-outline" id="mailing-contact-cancel" type="button" hidden>Cancel edit</button></div>
@@ -198,7 +198,7 @@
                     <fieldset class="mailing-audiences"><legend>Send to</legend>
                       <label><input type="checkbox" name="audiences" value="student"> All students <span data-audience-count="student">0</span></label>
                       <label><input type="checkbox" name="audiences" value="teacher"> All teachers <span data-audience-count="teacher">0</span></label>
-                      <label><input type="checkbox" name="audiences" value="non_teaching"> All non-teaching staff <span data-audience-count="non_teaching">0</span></label>
+                      <label><input type="checkbox" name="audiences" value="non_teaching"> All support staff <span data-audience-count="non_teaching">0</span></label>
                       <label><input type="checkbox" name="audiences" value="parent"> All parents / guardians <span data-audience-count="parent">0</span></label>
                     </fieldset>
                     <button class="button" id="mailing-send" type="submit" disabled>Send to selected groups <span>→</span></button>
@@ -206,7 +206,7 @@
                   </form>
                 </section>
               </div>
-              <p class="mailing-security-note">Messages are delivered through Resend using server-side credentials. Add your verified sender and API key to the private server configuration. Never put API keys in this page.</p>
+              <p class="mailing-security-note">Messages are delivered through Resend using secure server credentials. Add your verified sender and API key to the private server configuration. Never put API keys in this page.</p>
             </div>
           </div>
         </section>

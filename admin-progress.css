@@ -118,6 +118,10 @@ body.admin-body .announcement-field input,body.admin-body .announcement-field se
 body.admin-body .announcement-field textarea{min-height:105px;resize:vertical;line-height:1.6}
 body.admin-body .announcement-field input:focus,body.admin-body .announcement-field select:focus,body.admin-body .announcement-field textarea:focus{border-color:#7ca4c0;box-shadow:0 0 0 3px #eaf3fa}
 body.admin-body .announcement-media-help{color:#84919d;font-size:.64rem;line-height:1.55}
+
+body.admin-body .progress-summary-grid article,body.admin-body .progress-chart-panel,body.admin-body .progress-card{border-color:var(--line);border-radius:12px}
+body.admin-body .progress-summary-grid article,body.admin-body .progress-chart-panel{background:#faf7fc}
+body.admin-body .progress-chart-track span,body.admin-body .progress-bar span{background:linear-gradient(90deg,#ad97cb,#654795)}
 body.admin-body .announcement-existing-media,body.admin-body .announcement-item-media{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 body.admin-body .announcement-media-preview{position:relative;width:112px;overflow:hidden;border:1px solid #e3e9ee;border-radius:7px;background:#fff}
 body.admin-body .announcement-media-preview img,body.admin-body .announcement-media-preview video{display:block;width:100%;height:72px;object-fit:cover;background:#eef2f5}

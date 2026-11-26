@@ -1,6 +1,10 @@
 # AdonaiSchool
 A School platform
 
+## Website design
+
+The public website uses a responsive, academic visual style with deep navy, muted gold, clear typography and photo-led layouts, informed by school themes in the [Astro theme gallery](https://astro.build/themes/). Public pages and portals share the design system; administrator screens retain their separate interface. Existing HTML, PHP pages and backend remain in place so forms, portals and administrator tools continue to work.
+
 ## Administrator email messaging
 
 The mailing workspace is in the administrator dashboard. It uses PHP, MySQL, and Resend; it does not send email from browser code. Student and parent email contacts sync from the student record only with explicit consent; teacher and non-teaching staff contacts are managed separately in the mailing directory. Admissions enquiries and job applicants are not automatically added.

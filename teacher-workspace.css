@@ -60,3 +60,10 @@
 @media(max-width:850px){.teacher-assignment-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.teacher-admin-fields{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){.teacher-class-panel,.teacher-results-panel{padding:17px}.teacher-panel-heading,.teacher-results-actions{align-items:stretch;flex-direction:column}.teacher-panel-heading>label{min-width:0}.teacher-management-grid{grid-template-columns:1fr}.teacher-tool-card p{min-height:0}.teacher-results-actions .button{width:100%}.teacher-name-fields{grid-template-columns:1fr}}
 @media(max-width:620px){.teacher-admin-fields,.teacher-assignment-grid{grid-template-columns:1fr}.teacher-admin-card-heading{align-items:flex-start;flex-direction:column}}
+
+body.teacher-workspace-page .teacher-class-panel,body.teacher-workspace-page .teacher-results-panel{border-color:var(--line);border-radius:18px;box-shadow:0 16px 42px rgba(48,32,68,.07)}
+body.teacher-workspace-page .teacher-tool-card,body.teacher-workspace-page .teacher-admin-card{border-color:var(--line);border-radius:12px;background:#faf7fc}
+body.teacher-workspace-page .teacher-results-meta span{background:#f0eaf6;color:#604585}
+body.teacher-workspace-page .teacher-results-table-wrap{border-color:var(--line);border-radius:12px}
+body.teacher-workspace-page .teacher-results-table thead th{background:#f7f3fa;color:#604585}
+body.teacher-workspace-page .teacher-results-table input:focus{outline:2px solid #d8c8ed}

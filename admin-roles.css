@@ -60,3 +60,29 @@
 .role-table th{color:var(--muted);font-size:.68rem;letter-spacing:.06em}
 @media(max-width:760px){.role-header{align-items:flex-start;flex-wrap:wrap}.role-header>div{flex-basis:100%;order:1}.role-header>.brand{flex:1}.role-header>.button{order:2}.finance-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.role-form{grid-template-columns:1fr}.role-form button{grid-column:1}}
 @media(prefers-reduced-motion:reduce){.admin-role-slider,.admin-login-options .mailing-access-form{animation:none;transition:none}}
+
+body.admin-body{background:linear-gradient(145deg,#faf7fc,#f4f0f8 70%,#f8f6f1)}
+body.admin-body .panel,body.admin-body .stat-card,body.admin-body .role-panel,body.admin-body .finance-summary article,body.admin-body .admin-access-card{border-color:var(--line);border-radius:16px;box-shadow:0 10px 32px rgba(48,32,68,.055)}
+body.admin-body .panel,body.admin-body .role-panel,body.admin-body .admin-access-card{background:#fffefa}
+body.admin-body .topbar{background:rgba(255,254,250,.94)}
+body.admin-body .side-link{border-radius:10px}
+body.admin-body .side-link.active,body.admin-body .nav-count,body.admin-body .sidebar-help-icon,body.admin-body .user-avatar{background:#f0eaf6;color:var(--blue)}
+body.admin-body .sidebar-bottom{border-color:var(--line);border-radius:14px;background:#faf7fc}
+body.admin-body .button{border-radius:10px}
+body.admin-body .button:hover{background:#54377f}
+body.admin-body .button-outline{border-color:var(--line);background:#fffefa}
+body.admin-body .button-outline:hover{background:#f3eef8;color:var(--navy)}
+body.admin-body .role-nav a{border-radius:10px}
+body.admin-body .role-nav a[aria-current=page]{background:var(--navy);border-color:var(--navy)}
+body.admin-body .role-form input:focus,body.admin-body .role-form select:focus,body.admin-body .admin-access-card .mailing-access-form input:focus{border-color:var(--blue);outline:0;box-shadow:0 0 0 3px #f0eaf6}
+body.admin-body .admin-access-card .mailing-status{background:#f0eaf6;color:#604585}
+body.admin-body .admin-access-card .mailing-access-form{border-color:var(--line);border-radius:12px;background:#faf7fc}
+body.admin-body .admin-role-sidebar{border-color:var(--line);border-radius:12px;background:#f7f3fa}
+body.admin-body .progress-summary-grid article,body.admin-body .progress-chart-panel,body.admin-body .progress-card,body.admin-body .recruitment-summary{border-color:var(--line);border-radius:12px}
+body.admin-body .progress-summary-grid article,body.admin-body .progress-chart-panel{background:#faf7fc}
+body.admin-body .progress-details summary,body.admin-body .progress-results-view-all-button,body.admin-body .progress-subject-details summary{color:var(--blue)}
+body.admin-body .progress-results-group th{background:#f0eaf6;color:#604585}
+body.admin-body .stat-select:focus,body.admin-body .filter-bar select:focus,body.admin-body .search-box:focus-within,body.admin-body .form-field input:focus,body.admin-body .form-field select:focus{border-color:var(--blue);outline:0;box-shadow:0 0 0 3px #f0eaf6}
+body.admin-body .admin-access-panel>.brand .brand-copy strong{color:var(--navy)}
+body.admin-body :focus-visible{outline-color:var(--gold)}
+@media(max-width:600px){.admin-access-panel{margin:4vh auto;padding:12px}.admin-access-panel>.brand{margin-bottom:20px}}

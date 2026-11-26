@@ -35,5 +35,11 @@
 .child-card h3{margin:0 0 12px;color:var(--navy);font-size:1.06rem}
 .child-card .profile-static{margin:0}
 .account-footer{margin:28px 0 0;color:#84919d;font-size:.7rem;text-align:center}
+body.account-page{background:linear-gradient(145deg,#fffefa,#f5f0f8 75%,#faf6e9)}
+body.account-page .account-panel,body.account-page .account-card{border-color:var(--line);border-radius:18px;box-shadow:0 16px 42px rgba(48,32,68,.07)}
+body.account-page .account-form{border-color:var(--line);border-radius:12px;background:#faf7fc}
+body.account-page .account-form input,body.account-page .profile-form input,body.account-page .profile-form textarea{border-color:var(--line)}
+body.account-page .account-form input:focus,body.account-page .profile-form input:focus,body.account-page .profile-form textarea:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px #f0eaf6}
+body.account-page .child-card{border-color:var(--line);border-radius:14px;background:#fffefa}
 [hidden]{display:none!important}
 @media(max-width:700px){.account-main{padding:40px 0 55px}.account-forms,.account-columns{grid-template-columns:1fr}.account-panel,.account-card{padding:19px}.account-dashboard-heading{align-items:flex-start;flex-direction:column}}
