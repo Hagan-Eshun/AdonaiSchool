@@ -283,7 +283,6 @@ body.portal-page .footer-bottom{width:100%}
 /* Keep portal header actions together on the right. */
 body.portal-page .nav-wrap>.site-search-button{margin-left:auto;flex-shrink:0}
 body.portal-page .nav-wrap>.portal-return-link{display:grid;order:0;flex:0 0 42px;width:42px;height:42px;margin:0;padding:0;place-items:center;justify-content:center;font-size:1.45rem;line-height:1}
-body.portal-page .portal-return-label{display:none}
 body.portal-page .portal-return-mobile{display:inline;color:var(--navy)}
 /* Show one school-gallery cover; keep every photo available in the viewer. */
 .school-gallery-preview .gallery-card:not(:first-child){display:none}
