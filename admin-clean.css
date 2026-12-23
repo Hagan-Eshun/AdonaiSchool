@@ -1,0 +1,198 @@
+body.admin-body,
+body.teacher-workspace-page {
+  --navy: #24313d;
+  --navy-deep: #1f2933;
+  --blue: #40586b;
+  --gold: #647482;
+  --ink: #24313d;
+  --muted: #657380;
+  --line: #d6dde3;
+  --soft: #f4f6f8;
+  --shadow: none;
+  color: var(--ink);
+  background: #f4f6f8;
+}
+
+body.admin-body *,
+body.teacher-workspace-page * {
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  transition: none !important;
+  animation: none !important;
+  backdrop-filter: none !important;
+}
+
+body.admin-body .topbar,
+body.admin-body .role-panel,
+body.admin-body .panel,
+body.admin-body .stat-card,
+body.admin-body .finance-summary article,
+body.admin-body .admin-access-card,
+body.admin-body .sidebar-bottom,
+body.admin-body .progress-summary-grid article,
+body.admin-body .progress-chart-panel,
+body.admin-body .progress-card,
+body.admin-body .recruitment-summary,
+body.admin-body .mailing-subpanel,
+body.admin-body .announcement-form,
+body.teacher-workspace-page .teacher-class-panel,
+body.teacher-workspace-page .teacher-results-panel,
+body.teacher-workspace-page .teacher-tool-card,
+body.teacher-workspace-page .teacher-admin-card,
+body.teacher-workspace-page .account-panel {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+}
+
+body.admin-body .role-nav a,
+body.admin-body .button,
+body.admin-body .icon-button,
+body.admin-body .row-action,
+body.admin-body .modal-close,
+body.admin-body .role-form input,
+body.admin-body .role-form select,
+body.admin-body .form-field input,
+body.admin-body .form-field select,
+body.admin-body .admin-access-card .mailing-access-form input,
+body.admin-body .mailing-subpanel input,
+body.admin-body .mailing-subpanel select,
+body.admin-body .mailing-subpanel textarea,
+body.teacher-workspace-page .button,
+body.teacher-workspace-page input,
+body.teacher-workspace-page select,
+body.teacher-workspace-page textarea {
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+body.admin-body .button,
+body.teacher-workspace-page .button {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
+
+body.admin-body .button:hover,
+body.teacher-workspace-page .button:hover,
+body.admin-body .recruitment-metric:hover,
+body.teacher-workspace-page .site-search-button:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+body.admin-body .button-outline {
+  border-color: var(--line);
+  background: #fff;
+  color: var(--navy);
+}
+
+body.admin-body .button-outline:hover {
+  background: #f1f4f6;
+  color: var(--navy);
+}
+
+body.admin-body .topbar {
+  background: #fff;
+}
+
+body.admin-body .side-link.active,
+body.admin-body .nav-count,
+body.admin-body .sidebar-help-icon,
+body.admin-body .user-avatar,
+body.admin-body .topbar-avatar {
+  background: #eef1f4;
+  color: var(--navy);
+}
+
+body.admin-body .role-nav a[aria-current="page"] {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
+
+body.admin-body .admin-access-card .mailing-access-form,
+body.admin-body .admin-role-sidebar,
+body.admin-body .progress-summary-grid article,
+body.admin-body .progress-chart-panel {
+  background: #f7f8f9;
+}
+
+body.admin-body .admin-access-card .mailing-status {
+  border: 1px solid var(--line);
+  background: #f1f4f6;
+  color: #40505d;
+}
+
+body.admin-body .progress-chart-track {
+  background: #eef1f4;
+  background-image: none;
+}
+
+body.admin-body .progress-chart-track span,
+body.admin-body .progress-bar span {
+  border-radius: 0;
+  background: #647482;
+}
+
+body.admin-body .stat-icon,
+body.admin-body .quick-icon,
+body.admin-body .empty-icon,
+body.admin-body .student-avatar {
+  border-radius: 4px;
+  background: #eef1f4;
+  color: #40505d;
+}
+
+body.admin-body .role-form input,
+body.admin-body .role-form select,
+body.admin-body .form-field input,
+body.admin-body .form-field select,
+body.admin-body .admin-access-card .mailing-access-form input,
+body.admin-body .mailing-subpanel input,
+body.admin-body .mailing-subpanel select,
+body.admin-body .mailing-subpanel textarea,
+body.teacher-workspace-page input,
+body.teacher-workspace-page select,
+body.teacher-workspace-page textarea {
+  border-color: var(--line);
+  background: #fff;
+}
+
+body.admin-body input:focus,
+body.admin-body select:focus,
+body.admin-body textarea:focus,
+body.teacher-workspace-page input:focus,
+body.teacher-workspace-page select:focus,
+body.teacher-workspace-page textarea:focus {
+  border-color: var(--blue) !important;
+  outline: 2px solid var(--blue) !important;
+  outline-offset: 1px;
+  box-shadow: none !important;
+}
+
+body.admin-body :focus-visible,
+body.teacher-workspace-page :focus-visible {
+  outline-color: var(--blue);
+}
+
+body.teacher-workspace-page .teacher-tool-card,
+body.teacher-workspace-page .teacher-admin-card,
+body.teacher-workspace-page .teacher-assignment-fieldset,
+body.teacher-workspace-page .teacher-assignment-group,
+body.teacher-workspace-page .teacher-results-table-wrap {
+  border-color: var(--line);
+  border-radius: 4px;
+  background: #fff;
+}
+
+body.teacher-workspace-page .teacher-results-meta span {
+  border-radius: 4px;
+  background: #eef1f4;
+  color: #40505d;
+}
+
+body.teacher-workspace-page .teacher-results-table thead th {
+  background: #f1f4f6;
+  color: #40505d;
+}

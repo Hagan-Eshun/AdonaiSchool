@@ -1,0 +1,5 @@
+.admin-back-button{display:inline-grid;place-items:center;flex:0 0 36px;width:36px;height:36px;padding:0;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--navy);cursor:pointer}
+.admin-back-button:hover{background:#f3f5f7}
+.admin-back-button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.admin-back-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.admin-body .admin-access-panel>.admin-back-button{margin-right:14px;vertical-align:top}
